@@ -17,9 +17,31 @@ DEFAULT_STALE_TOKEN_DAYS = 90
 DEFAULT_FAILED_LOGIN_THRESHOLD = 10
 DEFAULT_CREATE_REPAIRS = True
 
+CONF_NOTIFY_SERVICE = "notify_service"
+CONF_IP_THRESHOLD = "ip_threshold"
+CONF_IP_WINDOW = "ip_window_minutes"
+
+DEFAULT_IP_THRESHOLD = 5
+DEFAULT_IP_WINDOW = 15
+
 EVENT_FAILED_LOGIN = f"{DOMAIN}_failed_login"
+EVENT_IP_THRESHOLD = f"{DOMAIN}_ip_threshold"
+EVENT_IP_BLOCKED = f"{DOMAIN}_ip_blocked"
+
+# Actionable notification identifiers (mobile_app). The IP is appended.
+ACTION_BLOCK_PREFIX = "SECAUDIT_BLOCK_"
+ACTION_IGNORE_PREFIX = "SECAUDIT_IGNORE_"
+MOBILE_APP_ACTION_EVENT = "mobile_app_notification_action"
+
+SERVICE_BLOCK_IP = "block_ip"
+SERVICE_UNBLOCK_IP = "unblock_ip"
+ATTR_IP = "ip"
+
+IP_BANS_FILE = "ip_bans.yaml"
 
 # Logger used by Home Assistant's HTTP ban middleware for failed logins.
+# Message format: "Login attempt or request with invalid authentication from
+# <host> (<ip>). Requested URL: '<url>'. (<user agent>)"
 BAN_LOGGER = "homeassistant.components.http.ban"
 FAILED_LOGIN_MARKER = "invalid authentication"
 

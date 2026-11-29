@@ -57,6 +57,7 @@ SENSORS: tuple[AuditSensorDescription, ...] = (
         translation_key="failed_logins_24h",
         state_class=SensorStateClass.MEASUREMENT,
         value_fn=lambda r: r.stats.get("failed_logins_24h", 0),
+        attrs_fn=lambda r: {"by_ip": r.stats.get("failed_login_ips", {})},
     ),
     AuditSensorDescription(
         key="banned_ips",

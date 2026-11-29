@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections import Counter
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 import os
@@ -262,6 +263,9 @@ async def async_run_audit(
 
     # Failed logins (last 24 h, collected by the coordinator)
     stats["failed_logins_24h"] = len(failed_logins)
+    stats["failed_login_ips"] = dict(
+        Counter(ip for _, ip in failed_logins).most_common(20)
+    )
     if failed_logins:
         ips = sorted({ip for _, ip in failed_logins})
         findings.append(

@@ -2,39 +2,77 @@
 
 from __future__ import annotations
 
-from collections import deque
+from collections import defaultdict, deque
 from datetime import datetime, timedelta
 import logging
+import re
 
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.core import HomeAssistant, callback
+from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
 
+from .blocking import BlockError, async_block_ip, can_block, get_ban_manager, parse_ip
 from .checks import AuditResult, async_run_audit
 from .const import (
+    ACTION_BLOCK_PREFIX,
+    ACTION_IGNORE_PREFIX,
     BAN_LOGGER,
     CONF_CREATE_REPAIRS,
     CONF_FAILED_LOGIN_THRESHOLD,
+    CONF_IP_THRESHOLD,
+    CONF_IP_WINDOW,
+    CONF_NOTIFY_SERVICE,
     CONF_SCAN_INTERVAL,
     CONF_STALE_TOKEN_DAYS,
     DEFAULT_CREATE_REPAIRS,
     DEFAULT_FAILED_LOGIN_THRESHOLD,
+    DEFAULT_IP_THRESHOLD,
+    DEFAULT_IP_WINDOW,
     DEFAULT_SCAN_INTERVAL,
     DEFAULT_STALE_TOKEN_DAYS,
     DOMAIN,
     EVENT_FAILED_LOGIN,
+    EVENT_IP_BLOCKED,
+    EVENT_IP_THRESHOLD,
     FAILED_LOGIN_MARKER,
     LOGGER,
+    MOBILE_APP_ACTION_EVENT,
     REPAIR_SEVERITIES,
     SEVERITY_CRITICAL,
 )
 
 type SecurityAuditConfigEntry = ConfigEntry[SecurityAuditCoordinator]
 
-_ISSUE_SEVERITY = {
-    SEVERITY_CRITICAL: ir.IssueSeverity.CRITICAL,
+_ISSUE_SEVERITY = {SEVERITY_CRITICAL: ir.IssueSeverity.CRITICAL}
+
+_FAILED_LOGIN_RE = re.compile(
+    r"invalid authentication from (?P<host>\S+) \((?P<ip>[^)]+)\)\."
+    r"(?: Requested URL: '(?P<url>[^']*)')?"
+)
+
+_TEXTS = {
+    "en": {
+        "title": "🚨 Failed logins to Home Assistant",
+        "message": "{count} failed login attempts from {ip}{host} in the last {window} minutes.",
+        "no_block": " IP ban is disabled, so the IP cannot be blocked from here.",
+        "block": "Block IP",
+        "ignore": "Ignore",
+        "blocked_title": "✅ IP blocked",
+        "blocked_message": "{ip} is now blocked in Home Assistant.",
+        "failed_title": "⚠️ Could not block IP",
+    },
+    "da": {
+        "title": "🚨 Mislykkede logins til Home Assistant",
+        "message": "{count} mislykkede login-forsøg fra {ip}{host} de seneste {window} minutter.",
+        "no_block": " IP-blokering er slået fra, så IP'en kan ikke blokeres herfra.",
+        "block": "Bloker IP",
+        "ignore": "Ignorer",
+        "blocked_title": "✅ IP blokeret",
+        "blocked_message": "{ip} er nu blokeret i Home Assistant.",
+        "failed_title": "⚠️ Kunne ikke blokere IP",
+    },
 }
 
 
@@ -47,13 +85,15 @@ class _FailedLoginHandler(logging.Handler):
 
     def emit(self, record: logging.LogRecord) -> None:
         try:
-            if FAILED_LOGIN_MARKER not in record.getMessage():
+            message = record.getMessage()
+            if FAILED_LOGIN_MARKER not in message:
                 return
-            args = record.args if isinstance(record.args, tuple) else ()
-            ip = str(args[0]) if args else "unknown"
-            url = str(args[2]) if len(args) > 2 else ""
+            match = _FAILED_LOGIN_RE.search(message)
+            ip = match["ip"] if match else "unknown"
+            host = match["host"] if match else ""
+            url = (match["url"] or "") if match else ""
             self._coordinator.hass.loop.call_soon_threadsafe(
-                self._coordinator.record_failed_login, ip, url
+                self._coordinator.record_failed_login, ip, host, url
             )
         except Exception:  # noqa: BLE001 - never break logging
             self.handleError(record)
@@ -74,39 +114,179 @@ class SecurityAuditCoordinator(DataUpdateCoordinator[AuditResult]):
             update_interval=timedelta(hours=hours),
         )
         self._failed_logins: deque[tuple[datetime, str]] = deque(maxlen=5000)
+        self._ip_attempts: defaultdict[str, deque[datetime]] = defaultdict(deque)
+        self._alerted: dict[str, datetime] = {}
         self._handler: _FailedLoginHandler | None = None
         self._active_issues: set[str] = set()
+
+    # ---- options -------------------------------------------------------------
+
+    @property
+    def _ip_threshold(self) -> int:
+        return int(self.config_entry.options.get(CONF_IP_THRESHOLD, DEFAULT_IP_THRESHOLD))
+
+    @property
+    def _ip_window(self) -> timedelta:
+        minutes = self.config_entry.options.get(CONF_IP_WINDOW, DEFAULT_IP_WINDOW)
+        return timedelta(minutes=int(minutes))
+
+    @property
+    def _texts(self) -> dict[str, str]:
+        lang = (self.hass.config.language or "en").split("-")[0]
+        return _TEXTS.get(lang, _TEXTS["en"])
 
     # ---- failed login monitoring -------------------------------------------
 
     @callback
-    def start_login_monitor(self) -> None:
-        """Attach the log handler."""
+    def start_monitoring(self) -> None:
+        """Attach the log handler and listen for notification actions."""
         self._handler = _FailedLoginHandler(self)
         logging.getLogger(BAN_LOGGER).addHandler(self._handler)
+        self.config_entry.async_on_unload(
+            self.hass.bus.async_listen(
+                MOBILE_APP_ACTION_EVENT, self._handle_notification_action
+            )
+        )
 
     @callback
-    def stop_login_monitor(self) -> None:
+    def stop_monitoring(self) -> None:
         """Detach the log handler."""
         if self._handler:
             logging.getLogger(BAN_LOGGER).removeHandler(self._handler)
             self._handler = None
 
     @callback
-    def record_failed_login(self, ip: str, url: str) -> None:
-        """Record a failed login and fire an event for automations."""
-        self._failed_logins.append((dt_util.utcnow(), ip))
+    def record_failed_login(self, ip: str, host: str = "", url: str = "") -> None:
+        """Record a failed login, fire events and alert when the threshold is hit."""
+        now = dt_util.utcnow()
+        self._failed_logins.append((now, ip))
+
+        attempts = self._ip_attempts[ip]
+        attempts.append(now)
+        cutoff = now - self._ip_window
+        while attempts and attempts[0] < cutoff:
+            attempts.popleft()
+
         self.hass.bus.async_fire(
             EVENT_FAILED_LOGIN,
-            {"ip": ip, "url": url, "count_24h": len(self._recent_failed_logins())},
+            {
+                "ip": ip,
+                "host": host,
+                "url": url,
+                "count_window": len(attempts),
+                "count_24h": len(self._recent_failed_logins()),
+            },
         )
+
+        last_alert = self._alerted.get(ip)
+        if len(attempts) >= self._ip_threshold and (
+            last_alert is None or now - last_alert > self._ip_window
+        ):
+            self._alerted[ip] = now
+            self.hass.bus.async_fire(
+                EVENT_IP_THRESHOLD,
+                {"ip": ip, "host": host, "count": len(attempts)},
+            )
+            self.hass.async_create_task(self._async_alert(ip, host, len(attempts)))
+
         self.hass.async_create_task(self.async_request_refresh())
 
     def _recent_failed_logins(self) -> list[tuple[datetime, str]]:
         cutoff = dt_util.utcnow() - timedelta(hours=24)
         while self._failed_logins and self._failed_logins[0][0] < cutoff:
             self._failed_logins.popleft()
+        for ip in [ip for ip, dq in self._ip_attempts.items() if not dq or dq[-1] < cutoff]:
+            del self._ip_attempts[ip]
         return list(self._failed_logins)
+
+    def _already_banned(self, ip: str) -> bool:
+        manager = get_ban_manager(self.hass)
+        if manager is None:
+            return False
+        try:
+            return parse_ip(ip) in manager.ip_bans_lookup
+        except BlockError:
+            return False
+
+    # ---- notifications -------------------------------------------------------
+
+    async def _async_notify(
+        self, title: str, message: str, data: dict | None = None
+    ) -> None:
+        service = (self.config_entry.options.get(CONF_NOTIFY_SERVICE) or "").strip()
+        service = service.removeprefix("notify.")
+        if not service:
+            await self.hass.services.async_call(
+                "persistent_notification",
+                "create",
+                {"title": title, "message": message, "notification_id": f"{DOMAIN}_alert"},
+            )
+            return
+        payload: dict = {"title": title, "message": message}
+        if data:
+            payload["data"] = data
+        try:
+            await self.hass.services.async_call("notify", service, payload)
+        except Exception as err:  # noqa: BLE001
+            LOGGER.error("Could not send notification via notify.%s: %s", service, err)
+
+    async def _async_alert(self, ip: str, host: str, count: int) -> None:
+        if self._already_banned(ip):
+            return
+        texts = self._texts
+        blockable = can_block(self.hass)
+        message = texts["message"].format(
+            count=count,
+            ip=ip,
+            host=f" ({host})" if host and host != ip else "",
+            window=int(self._ip_window.total_seconds() // 60),
+        )
+        if not blockable:
+            message += texts["no_block"]
+
+        actions = []
+        if blockable:
+            actions.append({"action": f"{ACTION_BLOCK_PREFIX}{ip}", "title": texts["block"]})
+        actions.append({"action": f"{ACTION_IGNORE_PREFIX}{ip}", "title": texts["ignore"]})
+
+        await self._async_notify(
+            texts["title"],
+            message,
+            {
+                "tag": f"{DOMAIN}_{ip}",
+                "actions": actions,
+                "push": {"interruption-level": "time-sensitive"},
+                "ttl": 0,
+                "priority": "high",
+            },
+        )
+
+    @callback
+    def _handle_notification_action(self, event: Event) -> None:
+        action = str(event.data.get("action", ""))
+        if not action.startswith(ACTION_BLOCK_PREFIX):
+            return
+        ip = action.removeprefix(ACTION_BLOCK_PREFIX)
+        # Only act on IPs this integration actually alerted about.
+        if ip not in self._alerted:
+            LOGGER.warning("Ignoring block request for %s: no alert was sent for it", ip)
+            return
+        self.hass.async_create_task(self._async_block_from_notification(ip))
+
+    async def _async_block_from_notification(self, ip: str) -> None:
+        texts = self._texts
+        try:
+            await async_block_ip(self.hass, ip)
+        except BlockError as err:
+            await self._async_notify(texts["failed_title"], str(err), {"tag": f"{DOMAIN}_{ip}"})
+            return
+        self.hass.bus.async_fire(EVENT_IP_BLOCKED, {"ip": ip, "source": "notification"})
+        await self._async_notify(
+            texts["blocked_title"],
+            texts["blocked_message"].format(ip=ip),
+            {"tag": f"{DOMAIN}_{ip}"},
+        )
+        await self.async_request_refresh()
 
     # ---- audit ---------------------------------------------------------------
 

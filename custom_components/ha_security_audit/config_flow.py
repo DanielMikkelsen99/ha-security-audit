@@ -18,15 +18,23 @@ from homeassistant.helpers.selector import (
     NumberSelector,
     NumberSelectorConfig,
     NumberSelectorMode,
+    SelectSelector,
+    SelectSelectorConfig,
+    SelectSelectorMode,
 )
 
 from .const import (
     CONF_CREATE_REPAIRS,
     CONF_FAILED_LOGIN_THRESHOLD,
+    CONF_IP_THRESHOLD,
+    CONF_IP_WINDOW,
+    CONF_NOTIFY_SERVICE,
     CONF_SCAN_INTERVAL,
     CONF_STALE_TOKEN_DAYS,
     DEFAULT_CREATE_REPAIRS,
     DEFAULT_FAILED_LOGIN_THRESHOLD,
+    DEFAULT_IP_THRESHOLD,
+    DEFAULT_IP_WINDOW,
     DEFAULT_SCAN_INTERVAL,
     DEFAULT_STALE_TOKEN_DAYS,
     DOMAIN,
@@ -45,16 +53,29 @@ def _number(minimum: int, maximum: int, unit: str | None = None) -> NumberSelect
     )
 
 
-OPTIONS_SCHEMA = vol.Schema(
-    {
-        vol.Required(CONF_SCAN_INTERVAL, default=DEFAULT_SCAN_INTERVAL): _number(1, 168, "h"),
-        vol.Required(CONF_STALE_TOKEN_DAYS, default=DEFAULT_STALE_TOKEN_DAYS): _number(7, 730, "d"),
-        vol.Required(
-            CONF_FAILED_LOGIN_THRESHOLD, default=DEFAULT_FAILED_LOGIN_THRESHOLD
-        ): _number(1, 1000),
-        vol.Required(CONF_CREATE_REPAIRS, default=DEFAULT_CREATE_REPAIRS): BooleanSelector(),
-    }
-)
+_EXCLUDED_NOTIFY = {"notify", "send_message", "persistent_notification"}
+
+
+def _options_schema(notify_services: list[str]) -> vol.Schema:
+    return vol.Schema(
+        {
+            vol.Optional(CONF_NOTIFY_SERVICE): SelectSelector(
+                SelectSelectorConfig(
+                    options=notify_services,
+                    custom_value=True,
+                    mode=SelectSelectorMode.DROPDOWN,
+                )
+            ),
+            vol.Required(CONF_IP_THRESHOLD, default=DEFAULT_IP_THRESHOLD): _number(1, 100),
+            vol.Required(CONF_IP_WINDOW, default=DEFAULT_IP_WINDOW): _number(1, 1440, "min"),
+            vol.Required(CONF_SCAN_INTERVAL, default=DEFAULT_SCAN_INTERVAL): _number(1, 168, "h"),
+            vol.Required(CONF_STALE_TOKEN_DAYS, default=DEFAULT_STALE_TOKEN_DAYS): _number(7, 730, "d"),
+            vol.Required(
+                CONF_FAILED_LOGIN_THRESHOLD, default=DEFAULT_FAILED_LOGIN_THRESHOLD
+            ): _number(1, 1000),
+            vol.Required(CONF_CREATE_REPAIRS, default=DEFAULT_CREATE_REPAIRS): BooleanSelector(),
+        }
+    )
 
 
 class SecurityAuditConfigFlow(ConfigFlow, domain=DOMAIN):
@@ -91,9 +112,14 @@ class SecurityAuditOptionsFlow(OptionsFlow):
             }
             return self.async_create_entry(data=data)
 
+        notify_services = sorted(
+            f"notify.{name}"
+            for name in self.hass.services.async_services_for_domain("notify")
+            if name not in _EXCLUDED_NOTIFY
+        )
         return self.async_show_form(
             step_id="init",
             data_schema=self.add_suggested_values_to_schema(
-                OPTIONS_SCHEMA, self.config_entry.options
+                _options_schema(notify_services), self.config_entry.options
             ),
         )

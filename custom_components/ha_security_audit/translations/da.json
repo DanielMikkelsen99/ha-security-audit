@@ -15,12 +15,18 @@
       "init": {
         "title": "Indstillinger for sikkerhedsaudit",
         "data": {
+          "notify_service": "Tjeneste til push-notifikation",
+          "ip_threshold": "Mislykkede logins fra samme IP før advarsel",
+          "ip_window_minutes": "Tidsvindue",
           "scan_interval_hours": "Interval mellem tjek",
           "stale_token_days": "Markér langtids-tokens, der ikke er brugt i",
           "failed_login_threshold": "Mislykkede logins pr. 24 t før det er alvorligt",
           "create_repairs": "Opret reparationer for kritiske og alvorlige fund"
         },
         "data_description": {
+          "notify_service": "F.eks. notify.mobile_app_din_telefon. Notifikationen får en \"Bloker IP\"-knap. Lad feltet være tomt for at bruge en vedvarende notifikation i HA.",
+          "ip_threshold": "Når én IP når så mange mislykkede logins inden for tidsvinduet, får du en push-notifikation.",
+          "ip_window_minutes": "Vindue i minutter, hvor mislykkede logins pr. IP tælles.",
           "stale_token_days": "Tokens, der ikke er brugt inden for dette antal dage, bliver rapporteret.",
           "failed_login_threshold": "Under dette antal vises mislykkede logins som lav alvor."
         }
@@ -131,6 +137,28 @@
     "updates_pending": {
       "title": "Opdateringer venter",
       "description": "{count} andre opdateringer er klar."
+    }
+  },
+  "services": {
+    "block_ip": {
+      "name": "Bloker IP",
+      "description": "Tilføjer en IP-adresse til Home Assistants IP-blokeringsliste med det samme. Kræver ip_ban_enabled.",
+      "fields": {
+        "ip": {
+          "name": "IP-adresse",
+          "description": "IPv4- eller IPv6-adresse, der skal blokeres."
+        }
+      }
+    },
+    "unblock_ip": {
+      "name": "Fjern blokering af IP",
+      "description": "Fjerner en IP-adresse fra Home Assistants IP-blokeringsliste.",
+      "fields": {
+        "ip": {
+          "name": "IP-adresse",
+          "description": "IPv4- eller IPv6-adresse, der skal fjernes fra blokeringslisten."
+        }
+      }
     }
   }
 }

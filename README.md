@@ -1,3 +1,5 @@
+<p align="center"><img src="images/logo.png" alt="Security Audit" width="380"></p>
+
 # Security Audit for Home Assistant
 
 A custom integration that continuously audits your Home Assistant instance for common security weaknesses and reports them as a **security score**, sensors, and **Repairs** issues.
@@ -24,9 +26,28 @@ The score starts at 100 and deducts 25 / 15 / 8 / 3 points per critical / high /
 ## Entities
 
 - `sensor.security_audit_security_score`: 0–100 %, with all findings as attributes
-- `sensor.security_audit_findings`, `…_failed_logins_24h`, `…_banned_ips`, `…_long_lived_tokens`, `…_administrators`, `…_custom_integrations`, `…_last_audit`
+- `sensor.security_audit_findings`, `…_failed_logins_24h` (with counts per IP), `…_banned_ips`, `…_long_lived_tokens`, `…_administrators`, `…_custom_integrations`, `…_last_audit`
 - Binary sensors (problem): MFA missing, insecure auth provider, external access without HTTPS, IP ban disabled, unused tokens, failed logins, updates pending
 - Button: **Run audit**
+
+## Brute-force alerts with "Block IP"
+
+When the same IP reaches a configurable number of failed logins within a time window (default: 5 within 15 minutes), you get a push notification with two buttons:
+
+- **Block IP**: adds the IP to Home Assistant's own ban list (`ip_bans.yaml`) immediately, no restart needed. You get a confirmation notification.
+- **Ignore**: dismisses the alert. You are not alerted about the same IP again within the time window.
+
+Set the notify service (e.g. `notify.mobile_app_your_phone`), threshold and window under the integration's **Configure** options. Without a notify service, a persistent notification is created instead, without buttons.
+
+Requirements and safety:
+
+- Blocking requires `ip_ban_enabled: true` under `http:` in `configuration.yaml`. Without it, the notification still arrives but without the Block button.
+- Loopback addresses and your `trusted_proxies` can never be blocked, so you can't lock yourself out through your reverse proxy.
+- The Block button only works for IPs the integration actually alerted about.
+
+The services `ha_security_audit.block_ip` and `ha_security_audit.unblock_ip` do the same from automations or Developer tools.
+
+Events: `ha_security_audit_ip_threshold` (threshold reached) and `ha_security_audit_ip_blocked`.
 
 ## Failed login events
 
@@ -54,6 +75,10 @@ automation:
 ## Options
 
 Audit interval (hours), how many days before a token counts as unused, the failed-login threshold, and whether to create Repairs issues.
+
+## Logo
+
+The integration ships its own icon and logo in `brand/`, which Home Assistant 2026.3+ shows automatically.
 
 ## Notes
 

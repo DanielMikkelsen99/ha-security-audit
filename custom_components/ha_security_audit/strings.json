@@ -15,12 +15,18 @@
       "init": {
         "title": "Security Audit options",
         "data": {
+          "notify_service": "Push notification service",
+          "ip_threshold": "Failed logins from the same IP before alerting",
+          "ip_window_minutes": "Time window",
           "scan_interval_hours": "Audit interval",
           "stale_token_days": "Flag long-lived tokens unused for",
           "failed_login_threshold": "Failed logins per 24 h before it is serious",
           "create_repairs": "Create Repairs issues for critical and high findings"
         },
         "data_description": {
+          "notify_service": "E.g. notify.mobile_app_your_phone. The notification gets a \"Block IP\" button. Leave empty to use a persistent notification.",
+          "ip_threshold": "When one IP reaches this many failed logins within the time window, you get a push notification.",
+          "ip_window_minutes": "Window, in minutes, for counting failed logins per IP.",
           "stale_token_days": "Tokens not used within this many days are reported.",
           "failed_login_threshold": "Below this number failed logins are reported as low severity."
         }
@@ -131,6 +137,28 @@
     "updates_pending": {
       "title": "Updates pending",
       "description": "{count} other updates are available."
+    }
+  },
+  "services": {
+    "block_ip": {
+      "name": "Block IP",
+      "description": "Adds an IP address to Home Assistant's IP ban list immediately. Requires ip_ban_enabled.",
+      "fields": {
+        "ip": {
+          "name": "IP address",
+          "description": "IPv4 or IPv6 address to block."
+        }
+      }
+    },
+    "unblock_ip": {
+      "name": "Unblock IP",
+      "description": "Removes an IP address from Home Assistant's IP ban list.",
+      "fields": {
+        "ip": {
+          "name": "IP address",
+          "description": "IPv4 or IPv6 address to unblock."
+        }
+      }
     }
   }
 }
