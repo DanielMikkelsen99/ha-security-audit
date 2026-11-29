@@ -36,22 +36,71 @@
   "entity": {
     "sensor": {
       "security_score": {
-        "name": "Sikkerhedsscore"
+        "name": "Sikkerhedsscore",
+        "state_attributes": {
+          "findings": {
+            "name": "Fund"
+          },
+          "external_access": {
+            "name": "Kan nås udefra"
+          },
+          "ip_ban_enabled": {
+            "name": "IP-blokering slået til"
+          },
+          "raw_findings": {
+            "name": "Rå fund"
+          }
+        }
       },
       "findings": {
-        "name": "Fund"
+        "name": "Fund",
+        "state_attributes": {
+          "critical": {
+            "name": "Kritisk"
+          },
+          "high": {
+            "name": "Høj"
+          },
+          "medium": {
+            "name": "Middel"
+          },
+          "low": {
+            "name": "Lav"
+          }
+        }
       },
       "failed_logins_24h": {
-        "name": "Mislykkede logins (24 t)"
+        "name": "Mislykkede logins (24 t)",
+        "state_attributes": {
+          "by_ip": {
+            "name": "Pr. IP"
+          }
+        }
       },
       "banned_ips": {
         "name": "Blokerede IP'er"
       },
       "long_lived_tokens": {
-        "name": "Langtids-tokens"
+        "name": "Langtids-tokens",
+        "state_attributes": {
+          "stale": {
+            "name": "Ubrugte"
+          }
+        }
       },
       "admins": {
-        "name": "Administratorer"
+        "name": "Administratorer",
+        "state_attributes": {
+          "users": {
+            "name": "Brugere"
+          },
+          "admins_without_mfa": {
+            "name": "Admins uden 2FA"
+          },
+          "users_without_mfa": {
+            "name": "Brugere uden 2FA"
+          }
+        }
       },
       "custom_integrations": {
         "name": "Custom integrationer"
@@ -62,25 +111,144 @@
     },
     "binary_sensor": {
       "mfa_missing": {
-        "name": "2FA mangler"
+        "name": "2FA mangler",
+        "state_attributes": {
+          "problem": {
+            "name": "Problem"
+          },
+          "severity": {
+            "name": "Alvor",
+            "state": {
+              "critical": "Kritisk",
+              "high": "Høj",
+              "medium": "Middel",
+              "low": "Lav"
+            }
+          },
+          "details": {
+            "name": "Detaljer"
+          }
+        }
       },
       "insecure_auth_provider": {
-        "name": "Usikker login-metode"
+        "name": "Usikker login-metode",
+        "state_attributes": {
+          "problem": {
+            "name": "Problem"
+          },
+          "severity": {
+            "name": "Alvor",
+            "state": {
+              "critical": "Kritisk",
+              "high": "Høj",
+              "medium": "Middel",
+              "low": "Lav"
+            }
+          },
+          "details": {
+            "name": "Detaljer"
+          }
+        }
       },
       "external_without_https": {
-        "name": "Ekstern adgang uden HTTPS"
+        "name": "Ekstern adgang uden HTTPS",
+        "state_attributes": {
+          "problem": {
+            "name": "Problem"
+          },
+          "severity": {
+            "name": "Alvor",
+            "state": {
+              "critical": "Kritisk",
+              "high": "Høj",
+              "medium": "Middel",
+              "low": "Lav"
+            }
+          },
+          "details": {
+            "name": "Detaljer"
+          }
+        }
       },
       "ip_ban_disabled": {
-        "name": "IP-blokering slået fra"
+        "name": "IP-blokering slået fra",
+        "state_attributes": {
+          "problem": {
+            "name": "Problem"
+          },
+          "severity": {
+            "name": "Alvor",
+            "state": {
+              "critical": "Kritisk",
+              "high": "Høj",
+              "medium": "Middel",
+              "low": "Lav"
+            }
+          },
+          "details": {
+            "name": "Detaljer"
+          }
+        }
       },
       "stale_tokens": {
-        "name": "Ubrugte tokens"
+        "name": "Ubrugte tokens",
+        "state_attributes": {
+          "problem": {
+            "name": "Problem"
+          },
+          "severity": {
+            "name": "Alvor",
+            "state": {
+              "critical": "Kritisk",
+              "high": "Høj",
+              "medium": "Middel",
+              "low": "Lav"
+            }
+          },
+          "details": {
+            "name": "Detaljer"
+          }
+        }
       },
       "failed_logins": {
-        "name": "Mislykkede logins"
+        "name": "Mislykkede logins",
+        "state_attributes": {
+          "problem": {
+            "name": "Problem"
+          },
+          "severity": {
+            "name": "Alvor",
+            "state": {
+              "critical": "Kritisk",
+              "high": "Høj",
+              "medium": "Middel",
+              "low": "Lav"
+            }
+          },
+          "details": {
+            "name": "Detaljer"
+          }
+        }
       },
       "updates_pending": {
-        "name": "Opdateringer venter"
+        "name": "Opdateringer venter",
+        "state_attributes": {
+          "problem": {
+            "name": "Problem"
+          },
+          "severity": {
+            "name": "Alvor",
+            "state": {
+              "critical": "Kritisk",
+              "high": "Høj",
+              "medium": "Middel",
+              "low": "Lav"
+            }
+          },
+          "details": {
+            "name": "Detaljer"
+          }
+        }
       }
     },
     "button": {
@@ -108,7 +276,7 @@
     },
     "user_without_mfa": {
       "title": "Brugere uden totrinsbekræftelse",
-      "description": "Disse brugere kan logge ind udefra uden 2FA: {users}."
+      "description": "Disse brugere kan logge ind udefra uden 2FA: {users}. Hver bruger skal selv slå TOTP til på sin egen konto under Profil → Sikkerhed → Multifaktorgodkendelse."
     },
     "many_admins": {
       "title": "Mange administratorer",

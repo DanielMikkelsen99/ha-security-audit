@@ -10,6 +10,7 @@ import re
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.helpers import issue_registry as ir
+from homeassistant.helpers.translation import async_get_translations
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
 
@@ -306,8 +307,27 @@ class SecurityAuditCoordinator(DataUpdateCoordinator[AuditResult]):
         except Exception as err:
             raise UpdateFailed(f"Security audit failed: {err}") from err
 
+        await self._async_localize(result)
         self._sync_repairs(result)
         return result
+
+    async def _async_localize(self, result: AuditResult) -> None:
+        """Attach human-readable title and description to each finding."""
+        try:
+            translations = await async_get_translations(
+                self.hass, self.hass.config.language or "en", "issues", {DOMAIN}
+            )
+        except Exception:  # noqa: BLE001 - texts are a nice-to-have
+            translations = {}
+        for finding in result.findings:
+            base = f"component.{DOMAIN}.issues.{finding.key}"
+            finding.title = translations.get(f"{base}.title", finding.key)
+            description = translations.get(f"{base}.description", "")
+            try:
+                description = description.format(**finding.placeholders)
+            except (KeyError, IndexError, ValueError):
+                pass
+            finding.description = description.replace("`", "")
 
     @callback
     def _sync_repairs(self, result: AuditResult) -> None:

@@ -33,10 +33,17 @@ class Finding:
     key: str
     severity: str
     placeholders: dict[str, str] = field(default_factory=dict)
+    title: str = ""
+    description: str = ""
 
     def as_dict(self) -> dict[str, Any]:
         """Return the finding as a plain dict for state attributes."""
-        return {"key": self.key, "severity": self.severity, **self.placeholders}
+        return {
+            "key": self.key,
+            "severity": self.severity,
+            "title": self.title or self.key,
+            **self.placeholders,
+        }
 
 
 @dataclass(slots=True)

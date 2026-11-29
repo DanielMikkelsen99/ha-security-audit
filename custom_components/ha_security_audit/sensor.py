@@ -37,9 +37,10 @@ SENSORS: tuple[AuditSensorDescription, ...] = (
         state_class=SensorStateClass.MEASUREMENT,
         value_fn=lambda r: r.score,
         attrs_fn=lambda r: {
-            "findings": [f.as_dict() for f in r.findings],
+            "findings": [f.title or f.key for f in r.findings],
             "external_access": r.stats.get("external_access"),
             "ip_ban_enabled": r.stats.get("ip_ban_enabled"),
+            "raw_findings": [f.as_dict() for f in r.findings],
         },
     ),
     AuditSensorDescription(
@@ -48,7 +49,7 @@ SENSORS: tuple[AuditSensorDescription, ...] = (
         state_class=SensorStateClass.MEASUREMENT,
         value_fn=lambda r: len(r.findings),
         attrs_fn=lambda r: {
-            severity: [f.key for f in r.findings if f.severity == severity]
+            severity: [f.title or f.key for f in r.findings if f.severity == severity]
             for severity in ("critical", "high", "medium", "low")
         },
     ),

@@ -13,6 +13,7 @@ from homeassistant.components.binary_sensor import (
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
+from .const import SEVERITY_ORDER, local_texts
 from .coordinator import SecurityAuditConfigEntry
 from .entity import SecurityAuditEntity
 
@@ -86,8 +87,15 @@ class AuditBinarySensor(SecurityAuditEntity, BinarySensorEntity):
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         matches = [
-            f.as_dict()
+            f
             for f in self.coordinator.data.findings
             if f.key in self.entity_description.finding_keys
         ]
-        return {"findings": matches}
+        if not matches:
+            return {"details": local_texts(self.hass.config.language)["ok"]}
+        worst = min(matches, key=lambda f: SEVERITY_ORDER.index(f.severity))
+        return {
+            "severity": worst.severity,
+            "problem": "\n".join(f.title for f in matches),
+            "details": "\n\n".join(f.description for f in matches if f.description),
+        }

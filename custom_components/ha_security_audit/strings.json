@@ -36,22 +36,71 @@
   "entity": {
     "sensor": {
       "security_score": {
-        "name": "Security score"
+        "name": "Security score",
+        "state_attributes": {
+          "findings": {
+            "name": "Findings"
+          },
+          "external_access": {
+            "name": "Reachable from outside"
+          },
+          "ip_ban_enabled": {
+            "name": "IP ban enabled"
+          },
+          "raw_findings": {
+            "name": "Raw findings"
+          }
+        }
       },
       "findings": {
-        "name": "Findings"
+        "name": "Findings",
+        "state_attributes": {
+          "critical": {
+            "name": "Critical"
+          },
+          "high": {
+            "name": "High"
+          },
+          "medium": {
+            "name": "Medium"
+          },
+          "low": {
+            "name": "Low"
+          }
+        }
       },
       "failed_logins_24h": {
-        "name": "Failed logins (24 h)"
+        "name": "Failed logins (24 h)",
+        "state_attributes": {
+          "by_ip": {
+            "name": "Per IP"
+          }
+        }
       },
       "banned_ips": {
         "name": "Banned IPs"
       },
       "long_lived_tokens": {
-        "name": "Long-lived tokens"
+        "name": "Long-lived tokens",
+        "state_attributes": {
+          "stale": {
+            "name": "Unused"
+          }
+        }
       },
       "admins": {
-        "name": "Administrators"
+        "name": "Administrators",
+        "state_attributes": {
+          "users": {
+            "name": "Users"
+          },
+          "admins_without_mfa": {
+            "name": "Admins without 2FA"
+          },
+          "users_without_mfa": {
+            "name": "Users without 2FA"
+          }
+        }
       },
       "custom_integrations": {
         "name": "Custom integrations"
@@ -62,25 +111,144 @@
     },
     "binary_sensor": {
       "mfa_missing": {
-        "name": "MFA missing"
+        "name": "MFA missing",
+        "state_attributes": {
+          "problem": {
+            "name": "Problem"
+          },
+          "severity": {
+            "name": "Severity",
+            "state": {
+              "critical": "Critical",
+              "high": "High",
+              "medium": "Medium",
+              "low": "Low"
+            }
+          },
+          "details": {
+            "name": "Details"
+          }
+        }
       },
       "insecure_auth_provider": {
-        "name": "Insecure auth provider"
+        "name": "Insecure auth provider",
+        "state_attributes": {
+          "problem": {
+            "name": "Problem"
+          },
+          "severity": {
+            "name": "Severity",
+            "state": {
+              "critical": "Critical",
+              "high": "High",
+              "medium": "Medium",
+              "low": "Low"
+            }
+          },
+          "details": {
+            "name": "Details"
+          }
+        }
       },
       "external_without_https": {
-        "name": "External access without HTTPS"
+        "name": "External access without HTTPS",
+        "state_attributes": {
+          "problem": {
+            "name": "Problem"
+          },
+          "severity": {
+            "name": "Severity",
+            "state": {
+              "critical": "Critical",
+              "high": "High",
+              "medium": "Medium",
+              "low": "Low"
+            }
+          },
+          "details": {
+            "name": "Details"
+          }
+        }
       },
       "ip_ban_disabled": {
-        "name": "IP ban disabled"
+        "name": "IP ban disabled",
+        "state_attributes": {
+          "problem": {
+            "name": "Problem"
+          },
+          "severity": {
+            "name": "Severity",
+            "state": {
+              "critical": "Critical",
+              "high": "High",
+              "medium": "Medium",
+              "low": "Low"
+            }
+          },
+          "details": {
+            "name": "Details"
+          }
+        }
       },
       "stale_tokens": {
-        "name": "Unused tokens"
+        "name": "Unused tokens",
+        "state_attributes": {
+          "problem": {
+            "name": "Problem"
+          },
+          "severity": {
+            "name": "Severity",
+            "state": {
+              "critical": "Critical",
+              "high": "High",
+              "medium": "Medium",
+              "low": "Low"
+            }
+          },
+          "details": {
+            "name": "Details"
+          }
+        }
       },
       "failed_logins": {
-        "name": "Failed logins"
+        "name": "Failed logins",
+        "state_attributes": {
+          "problem": {
+            "name": "Problem"
+          },
+          "severity": {
+            "name": "Severity",
+            "state": {
+              "critical": "Critical",
+              "high": "High",
+              "medium": "Medium",
+              "low": "Low"
+            }
+          },
+          "details": {
+            "name": "Details"
+          }
+        }
       },
       "updates_pending": {
-        "name": "Updates pending"
+        "name": "Updates pending",
+        "state_attributes": {
+          "problem": {
+            "name": "Problem"
+          },
+          "severity": {
+            "name": "Severity",
+            "state": {
+              "critical": "Critical",
+              "high": "High",
+              "medium": "Medium",
+              "low": "Low"
+            }
+          },
+          "details": {
+            "name": "Details"
+          }
+        }
       }
     },
     "button": {
@@ -108,7 +276,7 @@
     },
     "user_without_mfa": {
       "title": "Users without two-factor authentication",
-      "description": "These users can log in remotely without 2FA: {users}."
+      "description": "These users can log in remotely without 2FA: {users}. Each user should enable TOTP on their own account under Profile → Security → Multi-factor authentication."
     },
     "many_admins": {
       "title": "Many administrators",

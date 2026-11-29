@@ -65,3 +65,27 @@ CORE_UPDATE_ENTITIES = {
     "update.home_assistant_operating_system_update",
     "update.home_assistant_supervisor_update",
 }
+
+SEVERITY_ORDER = [SEVERITY_CRITICAL, SEVERITY_HIGH, SEVERITY_MEDIUM, SEVERITY_LOW]
+
+LOCAL_TEXTS: dict[str, dict[str, str]] = {
+    "en": {
+        "ok": "No problems found.",
+        "critical": "Critical",
+        "high": "High",
+        "medium": "Medium",
+        "low": "Low",
+    },
+    "da": {
+        "ok": "Ingen problemer fundet.",
+        "critical": "Kritisk",
+        "high": "Høj",
+        "medium": "Middel",
+        "low": "Lav",
+    },
+}
+
+
+def local_texts(language: str | None) -> dict[str, str]:
+    """Return UI texts for the given HA language."""
+    return LOCAL_TEXTS.get((language or "en").split("-")[0], LOCAL_TEXTS["en"])
