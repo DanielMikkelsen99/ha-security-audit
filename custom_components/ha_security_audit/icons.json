@@ -1,0 +1,103 @@
+{
+  "entity": {
+    "sensor": {
+      "security_score": {
+        "default": "mdi:shield-check",
+        "range": {
+          "0": "mdi:shield-alert",
+          "60": "mdi:shield-half-full",
+          "90": "mdi:shield-check"
+        }
+      },
+      "findings": {
+        "default": "mdi:clipboard-alert-outline",
+        "range": {
+          "0": "mdi:clipboard-check-outline",
+          "1": "mdi:clipboard-alert-outline"
+        }
+      },
+      "failed_logins_24h": {
+        "default": "mdi:account-alert"
+      },
+      "banned_ips": {
+        "default": "mdi:ip-network-outline"
+      },
+      "long_lived_tokens": {
+        "default": "mdi:key-chain-variant"
+      },
+      "admins": {
+        "default": "mdi:account-tie"
+      },
+      "custom_integrations": {
+        "default": "mdi:puzzle"
+      },
+      "last_audit": {
+        "default": "mdi:clock-check-outline"
+      }
+    },
+    "binary_sensor": {
+      "mfa_missing": {
+        "default": "mdi:two-factor-authentication",
+        "state": {
+          "on": "mdi:lock-alert",
+          "off": "mdi:two-factor-authentication"
+        }
+      },
+      "insecure_auth_provider": {
+        "default": "mdi:account-lock",
+        "state": {
+          "on": "mdi:account-lock-open",
+          "off": "mdi:account-lock"
+        }
+      },
+      "external_without_https": {
+        "default": "mdi:lock",
+        "state": {
+          "on": "mdi:lock-open-alert",
+          "off": "mdi:lock"
+        }
+      },
+      "ip_ban_disabled": {
+        "default": "mdi:shield-lock",
+        "state": {
+          "on": "mdi:shield-off",
+          "off": "mdi:shield-lock"
+        }
+      },
+      "stale_tokens": {
+        "default": "mdi:key",
+        "state": {
+          "on": "mdi:key-alert",
+          "off": "mdi:key"
+        }
+      },
+      "failed_logins": {
+        "default": "mdi:login",
+        "state": {
+          "on": "mdi:account-alert",
+          "off": "mdi:login"
+        }
+      },
+      "updates_pending": {
+        "default": "mdi:package-check",
+        "state": {
+          "on": "mdi:package-up",
+          "off": "mdi:package-check"
+        }
+      }
+    },
+    "button": {
+      "run_audit": {
+        "default": "mdi:shield-search"
+      }
+    }
+  },
+  "services": {
+    "block_ip": {
+      "service": "mdi:cancel"
+    },
+    "unblock_ip": {
+      "service": "mdi:check-circle-outline"
+    }
+  }
+}
