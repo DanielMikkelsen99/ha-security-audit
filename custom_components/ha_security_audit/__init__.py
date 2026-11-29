@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
-import voluptuous as vol
+try:  # Home Assistant 2026.x replaced voluptuous with probatio
+    import probatio as vol
+except ImportError:  # older Home Assistant
+    import voluptuous as vol
 
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import Platform
