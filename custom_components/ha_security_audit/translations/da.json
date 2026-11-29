@@ -1,0 +1,136 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Sikkerhedsaudit",
+        "description": "Tjekker denne Home Assistant for almindelige sikkerhedssvagheder (2FA, tokens, ekstern adgang, mislykkede logins, opdateringer) og viser dem som sensorer og under Reparationer."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Sikkerhedsaudit er allerede sat op."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Indstillinger for sikkerhedsaudit",
+        "data": {
+          "scan_interval_hours": "Interval mellem tjek",
+          "stale_token_days": "Markér langtids-tokens, der ikke er brugt i",
+          "failed_login_threshold": "Mislykkede logins pr. 24 t før det er alvorligt",
+          "create_repairs": "Opret reparationer for kritiske og alvorlige fund"
+        },
+        "data_description": {
+          "stale_token_days": "Tokens, der ikke er brugt inden for dette antal dage, bliver rapporteret.",
+          "failed_login_threshold": "Under dette antal vises mislykkede logins som lav alvor."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "security_score": {
+        "name": "Sikkerhedsscore"
+      },
+      "findings": {
+        "name": "Fund"
+      },
+      "failed_logins_24h": {
+        "name": "Mislykkede logins (24 t)"
+      },
+      "banned_ips": {
+        "name": "Blokerede IP'er"
+      },
+      "long_lived_tokens": {
+        "name": "Langtids-tokens"
+      },
+      "admins": {
+        "name": "Administratorer"
+      },
+      "custom_integrations": {
+        "name": "Custom integrationer"
+      },
+      "last_audit": {
+        "name": "Seneste tjek"
+      }
+    },
+    "binary_sensor": {
+      "mfa_missing": {
+        "name": "2FA mangler"
+      },
+      "insecure_auth_provider": {
+        "name": "Usikker login-metode"
+      },
+      "external_without_https": {
+        "name": "Ekstern adgang uden HTTPS"
+      },
+      "ip_ban_disabled": {
+        "name": "IP-blokering slået fra"
+      },
+      "stale_tokens": {
+        "name": "Ubrugte tokens"
+      },
+      "failed_logins": {
+        "name": "Mislykkede logins"
+      },
+      "updates_pending": {
+        "name": "Opdateringer venter"
+      }
+    },
+    "button": {
+      "run_audit": {
+        "name": "Kør tjek"
+      }
+    }
+  },
+  "issues": {
+    "legacy_api_password": {
+      "title": "Gammelt API-password er slået til",
+      "description": "Login-metoden `legacy_api_password` er aktiv. Den er udfaset og lukker alle ind, der kender det fælles password. Fjern den fra `homeassistant: auth_providers` i configuration.yaml."
+    },
+    "trusted_networks_bypass": {
+      "title": "Betroede netværk springer login over",
+      "description": "`trusted_networks` har `allow_bypass_login` slået til, så enheder på de netværk logges ind uden adgangskode. Slå `allow_bypass_login` fra eller indsnævr netværkene."
+    },
+    "trusted_networks": {
+      "title": "Login via betroede netværk er slået til",
+      "description": "Enheder på de betroede netværk kan logge ind uden adgangskode. Sørg for, at netværkene er så snævre som muligt."
+    },
+    "admin_without_mfa": {
+      "title": "Administratorer uden totrinsbekræftelse",
+      "description": "Disse administratorer kan logge ind udefra uden 2FA: {users}. Hver bruger bør slå TOTP til under Profil → Sikkerhed → Multifaktorgodkendelse."
+    },
+    "user_without_mfa": {
+      "title": "Brugere uden totrinsbekræftelse",
+      "description": "Disse brugere kan logge ind udefra uden 2FA: {users}."
+    },
+    "many_admins": {
+      "title": "Mange administratorer",
+      "description": "Der er {count} administratorkonti. Giv kun admin-rettigheder til dem, der har brug for dem."
+    },
+    "stale_tokens": {
+      "title": "Ubrugte langtids-tokens",
+      "description": "{count} langtids-tokens er ikke brugt i {days} dage: {tokens}. Slet dem under Profil → Sikkerhed."
+    },
+    "external_without_https": {
+      "title": "Ekstern URL bruger HTTP uden kryptering",
+      "description": "Den eksterne URL `{url}` bruger ikke HTTPS, så adgangskoder og tokens sendes ukrypteret over internettet. Brug HTTPS via reverse proxy, Let's Encrypt eller Home Assistant Cloud."
+    },
+    "ip_ban_disabled": {
+      "title": "IP-blokering er slået fra",
+      "description": "Home Assistant kan nås udefra, men `ip_ban_enabled` er ikke aktiv, så brute force-forsøg bliver aldrig blokeret. Tilføj `ip_ban_enabled: true` og `login_attempts_threshold` under `http:`."
+    },
+    "failed_logins": {
+      "title": "Gentagne mislykkede login-forsøg",
+      "description": "{count} mislykkede login-forsøg de seneste 24 timer fra: {ips}. Tjek om IP'erne er kendte, og overvej at blokere dem i din firewall."
+    },
+    "core_update_pending": {
+      "title": "Home Assistant-opdateringer venter",
+      "description": "Sikkerhedsrelevante opdateringer er klar: {updates}."
+    },
+    "updates_pending": {
+      "title": "Opdateringer venter",
+      "description": "{count} andre opdateringer er klar."
+    }
+  }
+}

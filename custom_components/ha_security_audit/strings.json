@@ -1,0 +1,136 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Security Audit",
+        "description": "Audits this Home Assistant instance for common security weaknesses (MFA, tokens, external access, failed logins, updates) and reports them as sensors and Repairs."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Security Audit is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Security Audit options",
+        "data": {
+          "scan_interval_hours": "Audit interval",
+          "stale_token_days": "Flag long-lived tokens unused for",
+          "failed_login_threshold": "Failed logins per 24 h before it is serious",
+          "create_repairs": "Create Repairs issues for critical and high findings"
+        },
+        "data_description": {
+          "stale_token_days": "Tokens not used within this many days are reported.",
+          "failed_login_threshold": "Below this number failed logins are reported as low severity."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "security_score": {
+        "name": "Security score"
+      },
+      "findings": {
+        "name": "Findings"
+      },
+      "failed_logins_24h": {
+        "name": "Failed logins (24 h)"
+      },
+      "banned_ips": {
+        "name": "Banned IPs"
+      },
+      "long_lived_tokens": {
+        "name": "Long-lived tokens"
+      },
+      "admins": {
+        "name": "Administrators"
+      },
+      "custom_integrations": {
+        "name": "Custom integrations"
+      },
+      "last_audit": {
+        "name": "Last audit"
+      }
+    },
+    "binary_sensor": {
+      "mfa_missing": {
+        "name": "MFA missing"
+      },
+      "insecure_auth_provider": {
+        "name": "Insecure auth provider"
+      },
+      "external_without_https": {
+        "name": "External access without HTTPS"
+      },
+      "ip_ban_disabled": {
+        "name": "IP ban disabled"
+      },
+      "stale_tokens": {
+        "name": "Unused tokens"
+      },
+      "failed_logins": {
+        "name": "Failed logins"
+      },
+      "updates_pending": {
+        "name": "Updates pending"
+      }
+    },
+    "button": {
+      "run_audit": {
+        "name": "Run audit"
+      }
+    }
+  },
+  "issues": {
+    "legacy_api_password": {
+      "title": "Legacy API password is enabled",
+      "description": "The `legacy_api_password` auth provider is enabled. It is deprecated and lets anyone with the shared password in. Remove it from `homeassistant: auth_providers` in configuration.yaml."
+    },
+    "trusted_networks_bypass": {
+      "title": "Trusted networks can bypass login",
+      "description": "The `trusted_networks` auth provider has `allow_bypass_login` enabled, so devices on those networks are logged in without any credentials. Disable `allow_bypass_login` or narrow the networks."
+    },
+    "trusted_networks": {
+      "title": "Trusted networks auth is enabled",
+      "description": "Devices on the configured trusted networks can log in without a password. Make sure the networks are as narrow as possible."
+    },
+    "admin_without_mfa": {
+      "title": "Administrators without two-factor authentication",
+      "description": "These administrators can log in remotely without 2FA: {users}. Each user should enable TOTP under Profile → Security → Multi-factor authentication."
+    },
+    "user_without_mfa": {
+      "title": "Users without two-factor authentication",
+      "description": "These users can log in remotely without 2FA: {users}."
+    },
+    "many_admins": {
+      "title": "Many administrators",
+      "description": "There are {count} administrator accounts. Give admin rights only to the people who need them."
+    },
+    "stale_tokens": {
+      "title": "Unused long-lived access tokens",
+      "description": "{count} long-lived access tokens have not been used for {days} days: {tokens}. Delete them under Profile → Security."
+    },
+    "external_without_https": {
+      "title": "External URL uses plain HTTP",
+      "description": "The external URL `{url}` is not using HTTPS, so passwords and tokens travel unencrypted over the internet. Use HTTPS via a reverse proxy, Let's Encrypt or Home Assistant Cloud."
+    },
+    "ip_ban_disabled": {
+      "title": "IP ban is disabled",
+      "description": "Home Assistant is reachable from outside, but `ip_ban_enabled` is not active, so brute-force attempts are never blocked. Add `ip_ban_enabled: true` and `login_attempts_threshold` under `http:`."
+    },
+    "failed_logins": {
+      "title": "Repeated failed login attempts",
+      "description": "{count} failed login attempts in the last 24 hours from: {ips}. Check whether the IPs are known, and consider blocking them in your firewall."
+    },
+    "core_update_pending": {
+      "title": "Home Assistant updates pending",
+      "description": "Security-relevant updates are available: {updates}."
+    },
+    "updates_pending": {
+      "title": "Updates pending",
+      "description": "{count} other updates are available."
+    }
+  }
+}

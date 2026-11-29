@@ -1,0 +1,15 @@
+{
+  "domain": "ha_security_audit",
+  "name": "Security Audit",
+  "after_dependencies": ["cloud"],
+  "codeowners": ["@DanielMikkelsen99"],
+  "config_flow": true,
+  "dependencies": ["http"],
+  "documentation": "https://github.com/DanielMikkelsen99/ha-security-audit",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/DanielMikkelsen99/ha-security-audit/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "0.1.0"
+}
