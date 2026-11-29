@@ -17,7 +17,7 @@ from homeassistant.util import dt as dt_util
 from .blocking import BlockError, async_block_ip, can_block, get_ban_manager, parse_ip
 from .checks import AuditResult, async_run_audit
 from .checks_remote import GitHubCache
-from .login_monitor import LoginMonitor, is_public_ip
+from .login_monitor import LoginMonitor, is_public_ip, parse_networks
 from .const import (
     ACTION_BLOCK_PREFIX,
     ACTION_IGNORE_PREFIX,
@@ -26,11 +26,14 @@ from .const import (
     CONF_FAILED_LOGIN_THRESHOLD,
     CONF_IP_THRESHOLD,
     CONF_IP_WINDOW,
+    CONF_ALERT_NEW_NETWORKS,
     CONF_NOTIFY_NEW_LOGINS,
     CONF_NOTIFY_SERVICE,
     CONF_ONLINE_CHECKS,
     CONF_SCAN_INTERVAL,
     CONF_STALE_TOKEN_DAYS,
+    CONF_TRUSTED_LOGIN_NETWORKS,
+    DEFAULT_ALERT_NEW_NETWORKS,
     DEFAULT_CREATE_REPAIRS,
     DEFAULT_FAILED_LOGIN_THRESHOLD,
     DEFAULT_IP_THRESHOLD,
@@ -139,7 +142,14 @@ class SecurityAuditCoordinator(DataUpdateCoordinator[AuditResult]):
         self._active_issues: set[str] = set()
         self._github = GitHubCache()
         self._login_monitor = LoginMonitor(
-            hass, entry.entry_id, self._async_new_login
+            hass, entry.entry_id, self._async_new_login, self._login_settings
+        )
+
+    def _login_settings(self) -> tuple[bool, list]:
+        options = self.config_entry.options
+        return (
+            bool(options.get(CONF_ALERT_NEW_NETWORKS, DEFAULT_ALERT_NEW_NETWORKS)),
+            parse_networks(options.get(CONF_TRUSTED_LOGIN_NETWORKS, "")),
         )
 
     # ---- options -------------------------------------------------------------

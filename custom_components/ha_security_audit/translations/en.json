@@ -22,8 +22,10 @@
           "stale_token_days": "Flag long-lived tokens unused for",
           "failed_login_threshold": "Failed logins per 24 h before it is serious",
           "create_repairs": "Show every finding under Settings → Repairs",
-          "notify_new_logins": "Notify about logins from new devices or IPs",
-          "online_checks": "Online checks (GitHub vulnerabilities, SSL certificate)"
+          "notify_new_logins": "Notify about logins from new devices",
+          "online_checks": "Online checks (GitHub vulnerabilities, SSL certificate)",
+          "alert_new_networks": "Also notify about logins from new networks",
+          "trusted_login_networks": "Trusted networks (never notify)"
         },
         "data_description": {
           "notify_service": "E.g. notify.mobile_app_your_phone. The notification gets a \"Block IP\" button. Leave empty to use a persistent notification.",
@@ -31,8 +33,10 @@
           "ip_window_minutes": "Window, in minutes, for counting failed logins per IP.",
           "stale_token_days": "Tokens not used within this many days are reported.",
           "failed_login_threshold": "Below this number failed logins are reported as low severity.",
-          "notify_new_logins": "Sends a push when a user logs in from a new device or a new public IP. Public IPs get a Block IP button.",
-          "online_checks": "Looks up known vulnerabilities and maintenance status on GitHub (cached 24 h) and checks the external URL's certificate."
+          "notify_new_logins": "Sends a push when a user logs in on a new device. Public IPs get a Block IP button.",
+          "online_checks": "Looks up known vulnerabilities and maintenance status on GitHub (cached 24 h) and checks the external URL's certificate.",
+          "alert_new_networks": "Also notify when an existing device is used from a new network. Addresses in the same /24 (IPv4) or /48 (IPv6) count as the same network. Can be noisy with mobile data, iCloud Private Relay or AI assistants.",
+          "trusted_login_networks": "IPs or CIDR ranges separated by commas, e.g. 160.79.104.0/21 for Claude (Anthropic)."
         }
       }
     }

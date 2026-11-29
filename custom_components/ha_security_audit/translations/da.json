@@ -22,8 +22,10 @@
           "stale_token_days": "Markér langtids-tokens, der ikke er brugt i",
           "failed_login_threshold": "Mislykkede logins pr. 24 t før det er alvorligt",
           "create_repairs": "Vis alle fund under Indstillinger → Reparationer",
-          "notify_new_logins": "Advar om logins fra nye enheder eller IP'er",
-          "online_checks": "Online-tjek (sårbarheder på GitHub, SSL-certifikat)"
+          "notify_new_logins": "Advar om logins fra nye enheder",
+          "online_checks": "Online-tjek (sårbarheder på GitHub, SSL-certifikat)",
+          "alert_new_networks": "Advar også om logins fra nye netværk",
+          "trusted_login_networks": "Betroede netværk (giver aldrig besked)"
         },
         "data_description": {
           "notify_service": "F.eks. notify.mobile_app_din_telefon. Notifikationen får en \"Bloker IP\"-knap. Lad feltet være tomt for at bruge en vedvarende notifikation i HA.",
@@ -31,8 +33,10 @@
           "ip_window_minutes": "Vindue i minutter, hvor mislykkede logins pr. IP tælles.",
           "stale_token_days": "Tokens, der ikke er brugt inden for dette antal dage, bliver rapporteret.",
           "failed_login_threshold": "Under dette antal vises mislykkede logins som lav alvor.",
-          "notify_new_logins": "Sender en push, når en bruger logger ind fra en ny enhed eller en ny offentlig IP. Offentlige IP'er får en Bloker IP-knap.",
-          "online_checks": "Slår kendte sårbarheder og vedligeholdelse op på GitHub (gemmes i 24 t) og tjekker certifikatet på den eksterne URL."
+          "notify_new_logins": "Sender en push, når en bruger logger ind på en ny enhed. Offentlige IP'er får en Bloker IP-knap.",
+          "online_checks": "Slår kendte sårbarheder og vedligeholdelse op på GitHub (gemmes i 24 t) og tjekker certifikatet på den eksterne URL.",
+          "alert_new_networks": "Advar også, når en kendt enhed bruges fra et nyt netværk. Adresser i samme /24 (IPv4) eller /48 (IPv6) tæller som samme netværk. Kan give mange beskeder ved mobildata, iCloud Private Relay eller AI-assistenter.",
+          "trusted_login_networks": "IP'er eller CIDR-net adskilt af komma, f.eks. 160.79.104.0/21 for Claude (Anthropic)."
         }
       }
     }

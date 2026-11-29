@@ -71,7 +71,11 @@ Events: `ha_security_audit_ip_threshold` (threshold reached) and `ha_security_au
 
 ## New login alerts
 
-Every minute the integration checks which devices and IP addresses each user logs in from. When a user logs in on a **new device**, or from a **new public IP**, you get a push notification (with a **Block IP** button for public IPs). The first run only records what's already there, so you're not flooded. The event `ha_security_audit_new_login` is fired as well.
+Every minute the integration checks which devices each user logs in from. When a user logs in on a **new device** (a new login with username and password), you get a push notification, with a **Block IP** button for public IPs. The first run only records what's already there, so you're not flooded. The event `ha_security_audit_new_login` is fired as well.
+
+Optionally (**Configure → Also notify about logins from new networks**) you can be notified when a known device is used from a new network. Addresses are grouped per /24 (IPv4) or /48 (IPv6). This is off by default because mobile data, iCloud Private Relay and AI assistants change IP constantly.
+
+**Trusted networks** never trigger a notification. If you use Claude with Home Assistant, add Anthropic's outbound ranges `160.79.104.0/21, 153.61.208.0/20`.
 
 ## Online checks
 

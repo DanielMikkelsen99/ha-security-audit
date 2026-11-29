@@ -24,6 +24,8 @@ from homeassistant.helpers.selector import (
     SelectSelector,
     SelectSelectorConfig,
     SelectSelectorMode,
+    TextSelector,
+    TextSelectorConfig,
 )
 
 from .const import (
@@ -31,11 +33,14 @@ from .const import (
     CONF_FAILED_LOGIN_THRESHOLD,
     CONF_IP_THRESHOLD,
     CONF_IP_WINDOW,
+    CONF_ALERT_NEW_NETWORKS,
     CONF_NOTIFY_NEW_LOGINS,
     CONF_NOTIFY_SERVICE,
     CONF_ONLINE_CHECKS,
     CONF_SCAN_INTERVAL,
     CONF_STALE_TOKEN_DAYS,
+    CONF_TRUSTED_LOGIN_NETWORKS,
+    DEFAULT_ALERT_NEW_NETWORKS,
     DEFAULT_CREATE_REPAIRS,
     DEFAULT_FAILED_LOGIN_THRESHOLD,
     DEFAULT_IP_THRESHOLD,
@@ -73,6 +78,12 @@ def _options_schema(notify_services: list[str]) -> vol.Schema:
             vol.Required(
                 CONF_NOTIFY_NEW_LOGINS, default=DEFAULT_NOTIFY_NEW_LOGINS
             ): BooleanSelector(),
+            vol.Required(
+                CONF_ALERT_NEW_NETWORKS, default=DEFAULT_ALERT_NEW_NETWORKS
+            ): BooleanSelector(),
+            vol.Optional(CONF_TRUSTED_LOGIN_NETWORKS): TextSelector(
+                TextSelectorConfig(multiline=True)
+            ),
             vol.Required(CONF_IP_THRESHOLD, default=DEFAULT_IP_THRESHOLD): _number(1, 100),
             vol.Required(CONF_IP_WINDOW, default=DEFAULT_IP_WINDOW): _number(1, 1440, "min"),
             vol.Required(CONF_SCAN_INTERVAL, default=DEFAULT_SCAN_INTERVAL): _number(1, 168, "h"),

@@ -22,11 +22,14 @@ CONF_IP_THRESHOLD = "ip_threshold"
 CONF_IP_WINDOW = "ip_window_minutes"
 CONF_NOTIFY_NEW_LOGINS = "notify_new_logins"
 CONF_ONLINE_CHECKS = "online_checks"
+CONF_ALERT_NEW_NETWORKS = "alert_new_networks"
+CONF_TRUSTED_LOGIN_NETWORKS = "trusted_login_networks"
 
 DEFAULT_IP_THRESHOLD = 5
 DEFAULT_IP_WINDOW = 15
 DEFAULT_NOTIFY_NEW_LOGINS = True
 DEFAULT_ONLINE_CHECKS = True
+DEFAULT_ALERT_NEW_NETWORKS = False
 
 EVENT_FAILED_LOGIN = f"{DOMAIN}_failed_login"
 EVENT_IP_THRESHOLD = f"{DOMAIN}_ip_threshold"
