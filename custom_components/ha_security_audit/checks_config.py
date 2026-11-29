@@ -7,7 +7,8 @@ import os
 import re
 from typing import Any
 
-from homeassistant.core import HomeAssistant
+from homeassistant.config_entries import ConfigEntryState
+from homeassistant.core import CoreState, HomeAssistant
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.util import dt as dt_util
 
@@ -139,22 +140,34 @@ def check_exposed_secure_entities(
 
 def check_stale_devices(hass: HomeAssistant, findings: list, make: Any) -> None:
     """Flag Companion app devices that have not reported for a long time."""
+    # During startup the Companion app entities may not be loaded yet; judging
+    # then would flag every phone. Only evaluate once Home Assistant is running.
+    if hass.state is not CoreState.running:
+        return
+
     devices = dr.async_get(hass)
     entities = er.async_get(hass)
     cutoff = dt_util.utcnow() - timedelta(days=STALE_DEVICE_DAYS)
 
     stale: list[str] = []
     for entry in hass.config_entries.async_entries("mobile_app"):
+        if entry.state is not ConfigEntryState.LOADED:
+            continue
         for device in dr.async_entries_for_config_entry(devices, entry.entry_id):
             latest = None
             for ent in er.async_entries_for_device(entities, device.id):
                 state = hass.states.get(ent.entity_id)
-                if state is None or state.state in ("unavailable", "unknown"):
+                if (
+                    state is None
+                    or state.state in ("unavailable", "unknown")
+                    or state.attributes.get("restored")
+                ):
                     continue
                 seen = state.last_reported
                 if latest is None or seen > latest:
                     latest = seen
-            if latest is None or latest < cutoff:
+            # No usable data is "unknown", never "inactive".
+            if latest is not None and latest < cutoff:
                 stale.append(device.name_by_user or device.name or entry.title)
 
     if stale:

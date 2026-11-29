@@ -11,6 +11,7 @@ from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant, ServiceCall
 from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers.start import async_at_started
 from homeassistant.helpers.typing import ConfigType
 
 from .blocking import async_block_ip, async_unblock_ip
@@ -57,6 +58,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: SecurityAuditConfigEntry
 
     await coordinator.async_config_entry_first_refresh()
     await coordinator.async_start_login_monitor()
+
+    # Some checks depend on other integrations' entities, which may not be
+    # loaded during startup. Re-run the audit once Home Assistant has started.
+    async def _async_rerun(_hass: HomeAssistant) -> None:
+        await coordinator.async_request_refresh()
+
+    entry.async_on_unload(async_at_started(hass, _async_rerun))
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     entry.async_on_unload(entry.add_update_listener(_async_update_listener))
