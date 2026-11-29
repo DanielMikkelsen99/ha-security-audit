@@ -42,6 +42,7 @@ from .const import (
     MOBILE_APP_ACTION_EVENT,
     REPAIR_SEVERITIES,
     SEVERITY_CRITICAL,
+    SEVERITY_HIGH,
 )
 
 type SecurityAuditConfigEntry = ConfigEntry[SecurityAuditCoordinator]
