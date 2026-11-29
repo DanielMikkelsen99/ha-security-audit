@@ -233,12 +233,26 @@ def _check_updates(
     stats["pending_updates"] = len(core) + other
 
 
+async def _safe(name: str, coro: Any) -> None:
+    """Run one check; a failing check is logged and skipped, never fatal."""
+    try:
+        await coro
+    except Exception as err:  # noqa: BLE001
+        LOGGER.warning("Security Audit check '%s' failed: %s", name, err)
+
+
+async def _sync(func: Any, *args: Any) -> None:
+    func(*args)
+
+
 async def async_run_audit(
     hass: HomeAssistant,
     *,
     stale_token_days: int,
     failed_logins: list[tuple[datetime, str]],
     failed_login_threshold: int,
+    github_cache: Any = None,
+    online_checks: bool = True,
 ) -> AuditResult:
     """Run all checks and return the result."""
     findings: list[Finding] = []
@@ -288,6 +302,28 @@ async def async_run_audit(
     # Software
     _check_updates(hass, findings, stats)
     stats["custom_integrations"] = len(await async_get_custom_components(hass))
+
+    # Extended checks (each isolated so one failure cannot break the audit)
+    from . import checks_config, checks_remote, checks_system  # noqa: PLC0415
+
+    await _safe("apps", checks_system.async_check_apps(hass, findings, stats, Finding))
+    await _safe("backups", checks_system.async_check_backups(hass, findings, stats, Finding))
+    await _safe("trusted_proxies", _sync(checks_config.check_trusted_proxies, hass, findings, Finding))
+    await _safe("webhooks", _sync(checks_config.check_webhooks, hass, findings, Finding))
+    await _safe("exposed", _sync(checks_config.check_exposed_secure_entities, hass, findings, Finding))
+    await _safe("stale_devices", _sync(checks_config.check_stale_devices, hass, findings, Finding))
+    await _safe(
+        "inactive_users",
+        checks_config.check_inactive_users(hass, findings, Finding, days=stale_token_days),
+    )
+    await _safe("secrets", checks_config.check_plaintext_secrets(hass, findings, Finding))
+    if online_checks:
+        await _safe("ssl", checks_remote.async_check_ssl(hass, findings, stats, Finding))
+        if github_cache is not None:
+            await _safe(
+                "github",
+                checks_remote.async_check_github(hass, findings, stats, Finding, github_cache),
+            )
 
     order = list(SEVERITY_WEIGHTS)
     findings.sort(key=lambda f: order.index(f.severity))

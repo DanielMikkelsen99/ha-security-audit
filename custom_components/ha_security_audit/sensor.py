@@ -15,6 +15,7 @@ from homeassistant.components.sensor import (
 from homeassistant.const import PERCENTAGE, EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
+from homeassistant.util import dt as dt_util
 
 from .checks import AuditResult
 from .coordinator import SecurityAuditConfigEntry
@@ -89,6 +90,21 @@ SENSORS: tuple[AuditSensorDescription, ...] = (
         translation_key="custom_integrations",
         entity_category=EntityCategory.DIAGNOSTIC,
         value_fn=lambda r: r.stats.get("custom_integrations", 0),
+    ),
+    AuditSensorDescription(
+        key="latest_backup",
+        translation_key="latest_backup",
+        device_class=SensorDeviceClass.TIMESTAMP,
+        value_fn=lambda r: dt_util.parse_datetime(r.stats["latest_backup"])
+        if r.stats.get("latest_backup")
+        else None,
+    ),
+    AuditSensorDescription(
+        key="ssl_days_left",
+        translation_key="ssl_days_left",
+        native_unit_of_measurement="d",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=lambda r: r.stats.get("ssl_days_left"),
     ),
     AuditSensorDescription(
         key="last_audit",

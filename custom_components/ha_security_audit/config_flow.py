@@ -31,13 +31,17 @@ from .const import (
     CONF_FAILED_LOGIN_THRESHOLD,
     CONF_IP_THRESHOLD,
     CONF_IP_WINDOW,
+    CONF_NOTIFY_NEW_LOGINS,
     CONF_NOTIFY_SERVICE,
+    CONF_ONLINE_CHECKS,
     CONF_SCAN_INTERVAL,
     CONF_STALE_TOKEN_DAYS,
     DEFAULT_CREATE_REPAIRS,
     DEFAULT_FAILED_LOGIN_THRESHOLD,
     DEFAULT_IP_THRESHOLD,
     DEFAULT_IP_WINDOW,
+    DEFAULT_NOTIFY_NEW_LOGINS,
+    DEFAULT_ONLINE_CHECKS,
     DEFAULT_SCAN_INTERVAL,
     DEFAULT_STALE_TOKEN_DAYS,
     DOMAIN,
@@ -66,6 +70,9 @@ def _options_schema(notify_services: list[str]) -> vol.Schema:
                     mode=SelectSelectorMode.DROPDOWN,
                 )
             ),
+            vol.Required(
+                CONF_NOTIFY_NEW_LOGINS, default=DEFAULT_NOTIFY_NEW_LOGINS
+            ): BooleanSelector(),
             vol.Required(CONF_IP_THRESHOLD, default=DEFAULT_IP_THRESHOLD): _number(1, 100),
             vol.Required(CONF_IP_WINDOW, default=DEFAULT_IP_WINDOW): _number(1, 1440, "min"),
             vol.Required(CONF_SCAN_INTERVAL, default=DEFAULT_SCAN_INTERVAL): _number(1, 168, "h"),
@@ -73,6 +80,7 @@ def _options_schema(notify_services: list[str]) -> vol.Schema:
             vol.Required(
                 CONF_FAILED_LOGIN_THRESHOLD, default=DEFAULT_FAILED_LOGIN_THRESHOLD
             ): _number(1, 1000),
+            vol.Required(CONF_ONLINE_CHECKS, default=DEFAULT_ONLINE_CHECKS): BooleanSelector(),
             vol.Required(CONF_CREATE_REPAIRS, default=DEFAULT_CREATE_REPAIRS): BooleanSelector(),
         }
     )

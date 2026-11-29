@@ -21,14 +21,18 @@
           "scan_interval_hours": "Interval mellem tjek",
           "stale_token_days": "Markér langtids-tokens, der ikke er brugt i",
           "failed_login_threshold": "Mislykkede logins pr. 24 t før det er alvorligt",
-          "create_repairs": "Vis alle fund under Indstillinger → Reparationer"
+          "create_repairs": "Vis alle fund under Indstillinger → Reparationer",
+          "notify_new_logins": "Advar om logins fra nye enheder eller IP'er",
+          "online_checks": "Online-tjek (sårbarheder på GitHub, SSL-certifikat)"
         },
         "data_description": {
           "notify_service": "F.eks. notify.mobile_app_din_telefon. Notifikationen får en \"Bloker IP\"-knap. Lad feltet være tomt for at bruge en vedvarende notifikation i HA.",
           "ip_threshold": "Når én IP når så mange mislykkede logins inden for tidsvinduet, får du en push-notifikation.",
           "ip_window_minutes": "Vindue i minutter, hvor mislykkede logins pr. IP tælles.",
           "stale_token_days": "Tokens, der ikke er brugt inden for dette antal dage, bliver rapporteret.",
-          "failed_login_threshold": "Under dette antal vises mislykkede logins som lav alvor."
+          "failed_login_threshold": "Under dette antal vises mislykkede logins som lav alvor.",
+          "notify_new_logins": "Sender en push, når en bruger logger ind fra en ny enhed eller en ny offentlig IP. Offentlige IP'er får en Bloker IP-knap.",
+          "online_checks": "Slår kendte sårbarheder og vedligeholdelse op på GitHub (gemmes i 24 t) og tjekker certifikatet på den eksterne URL."
         }
       }
     }
@@ -107,6 +111,12 @@
       },
       "last_audit": {
         "name": "Seneste tjek"
+      },
+      "latest_backup": {
+        "name": "Seneste backup"
+      },
+      "ssl_days_left": {
+        "name": "Dage til SSL-certifikatet udløber"
       }
     },
     "binary_sensor": {
@@ -249,6 +259,246 @@
             "name": "Detaljer"
           }
         }
+      },
+      "apps_insecure": {
+        "name": "Usikre apps",
+        "state_attributes": {
+          "problem": {
+            "name": "Problem"
+          },
+          "severity": {
+            "name": "Alvor",
+            "state": {
+              "critical": "Kritisk",
+              "high": "Høj",
+              "medium": "Middel",
+              "low": "Lav"
+            }
+          },
+          "details": {
+            "name": "Detaljer"
+          }
+        }
+      },
+      "ssh_insecure": {
+        "name": "SSH usikker",
+        "state_attributes": {
+          "problem": {
+            "name": "Problem"
+          },
+          "severity": {
+            "name": "Alvor",
+            "state": {
+              "critical": "Kritisk",
+              "high": "Høj",
+              "medium": "Middel",
+              "low": "Lav"
+            }
+          },
+          "details": {
+            "name": "Detaljer"
+          }
+        }
+      },
+      "backup_problem": {
+        "name": "Backup-problem",
+        "state_attributes": {
+          "problem": {
+            "name": "Problem"
+          },
+          "severity": {
+            "name": "Alvor",
+            "state": {
+              "critical": "Kritisk",
+              "high": "Høj",
+              "medium": "Middel",
+              "low": "Lav"
+            }
+          },
+          "details": {
+            "name": "Detaljer"
+          }
+        }
+      },
+      "vulnerabilities": {
+        "name": "Kendte sårbarheder",
+        "state_attributes": {
+          "problem": {
+            "name": "Problem"
+          },
+          "severity": {
+            "name": "Alvor",
+            "state": {
+              "critical": "Kritisk",
+              "high": "Høj",
+              "medium": "Middel",
+              "low": "Lav"
+            }
+          },
+          "details": {
+            "name": "Detaljer"
+          }
+        }
+      },
+      "unmaintained_integrations": {
+        "name": "Uvedligeholdte integrationer",
+        "state_attributes": {
+          "problem": {
+            "name": "Problem"
+          },
+          "severity": {
+            "name": "Alvor",
+            "state": {
+              "critical": "Kritisk",
+              "high": "Høj",
+              "medium": "Middel",
+              "low": "Lav"
+            }
+          },
+          "details": {
+            "name": "Detaljer"
+          }
+        }
+      },
+      "proxy_misconfigured": {
+        "name": "Proxy fejlkonfigureret",
+        "state_attributes": {
+          "problem": {
+            "name": "Problem"
+          },
+          "severity": {
+            "name": "Alvor",
+            "state": {
+              "critical": "Kritisk",
+              "high": "Høj",
+              "medium": "Middel",
+              "low": "Lav"
+            }
+          },
+          "details": {
+            "name": "Detaljer"
+          }
+        }
+      },
+      "public_webhooks": {
+        "name": "Offentlige webhooks",
+        "state_attributes": {
+          "problem": {
+            "name": "Problem"
+          },
+          "severity": {
+            "name": "Alvor",
+            "state": {
+              "critical": "Kritisk",
+              "high": "Høj",
+              "medium": "Middel",
+              "low": "Lav"
+            }
+          },
+          "details": {
+            "name": "Detaljer"
+          }
+        }
+      },
+      "exposed_secure_entities": {
+        "name": "Låse delt med assistenter",
+        "state_attributes": {
+          "problem": {
+            "name": "Problem"
+          },
+          "severity": {
+            "name": "Alvor",
+            "state": {
+              "critical": "Kritisk",
+              "high": "Høj",
+              "medium": "Middel",
+              "low": "Lav"
+            }
+          },
+          "details": {
+            "name": "Detaljer"
+          }
+        }
+      },
+      "stale_devices": {
+        "name": "Inaktive enheder",
+        "state_attributes": {
+          "problem": {
+            "name": "Problem"
+          },
+          "severity": {
+            "name": "Alvor",
+            "state": {
+              "critical": "Kritisk",
+              "high": "Høj",
+              "medium": "Middel",
+              "low": "Lav"
+            }
+          },
+          "details": {
+            "name": "Detaljer"
+          }
+        }
+      },
+      "plaintext_secrets": {
+        "name": "Adgangskoder i YAML",
+        "state_attributes": {
+          "problem": {
+            "name": "Problem"
+          },
+          "severity": {
+            "name": "Alvor",
+            "state": {
+              "critical": "Kritisk",
+              "high": "Høj",
+              "medium": "Middel",
+              "low": "Lav"
+            }
+          },
+          "details": {
+            "name": "Detaljer"
+          }
+        }
+      },
+      "inactive_users": {
+        "name": "Inaktive brugere",
+        "state_attributes": {
+          "problem": {
+            "name": "Problem"
+          },
+          "severity": {
+            "name": "Alvor",
+            "state": {
+              "critical": "Kritisk",
+              "high": "Høj",
+              "medium": "Middel",
+              "low": "Lav"
+            }
+          },
+          "details": {
+            "name": "Detaljer"
+          }
+        }
+      },
+      "ssl_certificate": {
+        "name": "SSL-certifikat",
+        "state_attributes": {
+          "problem": {
+            "name": "Problem"
+          },
+          "severity": {
+            "name": "Alvor",
+            "state": {
+              "critical": "Kritisk",
+              "high": "Høj",
+              "medium": "Middel",
+              "low": "Lav"
+            }
+          },
+          "details": {
+            "name": "Detaljer"
+          }
+        }
       }
     },
     "button": {
@@ -305,6 +555,94 @@
     "updates_pending": {
       "title": "Opdateringer venter",
       "description": "{count} andre opdateringer er klar."
+    },
+    "app_protection_disabled": {
+      "title": "Apps med beskyttet tilstand slået fra",
+      "description": "Beskyttet tilstand er slået fra for: {apps}. Så kan appen frit tilgå værten og Home Assistants interne dele. Slå Beskyttet tilstand til igen under appens Info-fane, medmindre appens dokumentation kræver, at den er slået fra."
+    },
+    "app_elevated": {
+      "title": "Apps med udvidet systemadgang",
+      "description": "Disse apps kører med udvidede rettigheder: {apps}. Det kan være legitimt (f.eks. Frigate til hardware), men bliver sådan en app kompromitteret, kan den overtage systemet. Fjern apps, du ikke bruger."
+    },
+    "app_apparmor_disabled": {
+      "title": "Apps uden AppArmor",
+      "description": "AppArmor-isolering er slået fra for: {apps}."
+    },
+    "ssh_password": {
+      "title": "SSH tillader login med adgangskode",
+      "description": "Appen {app} tillader SSH-login med adgangskode (åben port: {port}). Adgangskoder kan gættes. Tilføj din offentlige nøgle under authorized_keys, fjern adgangskoden under appens Konfiguration, og luk porten, hvis du ikke bruger SSH fra netværket."
+    },
+    "ssh_port_open": {
+      "title": "SSH-porten er åben",
+      "description": "Appen {app} har SSH åben på port {port}. Login kræver nøgle, og det er godt. Bruger du kun web-terminalen, så fjern portnummeret under appens Netværk-indstillinger."
+    },
+    "no_backup": {
+      "title": "Ingen backups fundet",
+      "description": "Home Assistant har ingen backups. Opsæt automatiske backups under Indstillinger → System → Sikkerhedskopier."
+    },
+    "backup_old": {
+      "title": "Seneste backup er gammel",
+      "description": "Den nyeste backup er {days} dage gammel (grænse: {max_days} dage). Tjek at automatiske backups kører under Indstillinger → System → Sikkerhedskopier."
+    },
+    "backup_unencrypted": {
+      "title": "Backups er ikke krypteret",
+      "description": "Automatiske backups laves uden kryptering, så alle med filen kan læse dine adgangskoder og tokens. Slå kryptering til under Indstillinger → System → Sikkerhedskopier, og gem krypteringsnøglen et sikkert sted."
+    },
+    "backup_not_offsite": {
+      "title": "Backups gemmes kun lokalt",
+      "description": "Alle backups ligger på selve Home Assistant-maskinen. Dør disken, eller bliver maskinen stjålet, er backupperne også væk. Tilføj et eksternt sted (Home Assistant Cloud, Google Drive, en NAS osv.) under Indstillinger → System → Sikkerhedskopier."
+    },
+    "core_vulnerable": {
+      "title": "Home Assistant har kendte sårbarheder",
+      "description": "Home Assistant {version} er ramt af: {advisories}. Opdater Home Assistant hurtigst muligt."
+    },
+    "integration_vulnerable": {
+      "title": "Custom integrationer med kendte sårbarheder",
+      "description": "Kendte sårbarheder: {integrations}. Opdater eller fjern integrationerne i Markedspladsen."
+    },
+    "integration_archived": {
+      "title": "Custom integrationer, der ikke længere vedligeholdes",
+      "description": "Disse repos er arkiveret på GitHub og får ikke sikkerhedsrettelser: {integrations}. Find en erstatning."
+    },
+    "integration_unmaintained": {
+      "title": "Custom integrationer, der ikke er opdateret længe",
+      "description": "Ikke opdateret i over {days} dage: {integrations}. Overvej om du stadig har brug for dem."
+    },
+    "trusted_proxies_broad": {
+      "title": "trusted_proxies er alt for bred",
+      "description": "trusted_proxies indeholder {networks}. Så kan alle på internettet forfalske deres IP-adresse og omgå IP-blokeringen. Begræns trusted_proxies under http: i configuration.yaml til din proxys egen adresse (f.eks. 172.30.33.0/24 for Cloudflared-appen)."
+    },
+    "public_webhooks": {
+      "title": "Webhooks der kan nås fra internettet",
+      "description": "Disse automationer har webhook-triggere med local_only: false: {automations}. Alle, der kender eller gætter webhook-ID'et, kan køre dem. Brug et langt tilfældigt webhook-ID, eller sæt local_only: true."
+    },
+    "exposed_secure_entities": {
+      "title": "Låse eller alarmer delt med stemmeassistenter",
+      "description": "Disse sikkerhedsenheder er delt med stemmeassistenter: {entities}. Alle, der kan tale til assistenten, kan låse op eller slå alarmen fra. Fjern dem under Indstillinger → Stemmeassistenter → Eksponer, eller kræv en PIN-kode."
+    },
+    "stale_devices": {
+      "title": "Companion app-enheder, der ikke har været aktive længe",
+      "description": "Ikke aktive i over {days} dage: {devices}. En gammel eller mistet telefon kan stadig have adgang. Fjern enheden under Indstillinger → Enheder og tjenester → Mobile App."
+    },
+    "plaintext_secrets": {
+      "title": "Adgangskoder skrevet direkte i YAML",
+      "description": "{count} adgangskoder/tokens står direkte i YAML-filer i stedet for i secrets.yaml: {locations}. Flyt dem til secrets.yaml og brug !secret, så de ikke ender i delinger eller kopier af konfigurationen."
+    },
+    "inactive_users": {
+      "title": "Brugere, der ikke har logget ind længe",
+      "description": "Ikke brugt i over {days} dage: {users}. Deaktiver eller slet konti, der ikke bruges længere, under Indstillinger → Personer → Brugere."
+    },
+    "ssl_invalid": {
+      "title": "SSL-certifikatet er ugyldigt",
+      "description": "Certifikatet for {host} kunne ikke verificeres: {error}. Browsere og Companion-appen kan nægte at forbinde, og forbindelsen kan blive opsnappet."
+    },
+    "ssl_expired": {
+      "title": "SSL-certifikatet er udløbet",
+      "description": "Certifikatet for {host} er udløbet. Forny det nu."
+    },
+    "ssl_expiring": {
+      "title": "SSL-certifikatet udløber snart",
+      "description": "Certifikatet for {host} udløber om {days} dage. Tjek at automatisk fornyelse virker."
     }
   },
   "services": {

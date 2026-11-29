@@ -33,6 +33,12 @@
       },
       "last_audit": {
         "default": "mdi:clock-check-outline"
+      },
+      "latest_backup": {
+        "default": "mdi:backup-restore"
+      },
+      "ssl_days_left": {
+        "default": "mdi:certificate"
       }
     },
     "binary_sensor": {
@@ -83,6 +89,90 @@
         "state": {
           "on": "mdi:package-up",
           "off": "mdi:package-check"
+        }
+      },
+      "apps_insecure": {
+        "default": "mdi:puzzle-check",
+        "state": {
+          "on": "mdi:puzzle-remove",
+          "off": "mdi:puzzle-check"
+        }
+      },
+      "ssh_insecure": {
+        "default": "mdi:console-network",
+        "state": {
+          "on": "mdi:console-network-outline",
+          "off": "mdi:console-network"
+        }
+      },
+      "backup_problem": {
+        "default": "mdi:backup-restore",
+        "state": {
+          "on": "mdi:cloud-alert",
+          "off": "mdi:backup-restore"
+        }
+      },
+      "vulnerabilities": {
+        "default": "mdi:shield-bug-outline",
+        "state": {
+          "on": "mdi:shield-bug",
+          "off": "mdi:shield-bug-outline"
+        }
+      },
+      "unmaintained_integrations": {
+        "default": "mdi:package-variant-closed-check",
+        "state": {
+          "on": "mdi:package-variant-closed-remove",
+          "off": "mdi:package-variant-closed-check"
+        }
+      },
+      "proxy_misconfigured": {
+        "default": "mdi:server-network",
+        "state": {
+          "on": "mdi:server-network-off",
+          "off": "mdi:server-network"
+        }
+      },
+      "public_webhooks": {
+        "default": "mdi:webhook",
+        "state": {
+          "on": "mdi:webhook",
+          "off": "mdi:webhook"
+        }
+      },
+      "exposed_secure_entities": {
+        "default": "mdi:microphone-off",
+        "state": {
+          "on": "mdi:microphone-message",
+          "off": "mdi:microphone-off"
+        }
+      },
+      "stale_devices": {
+        "default": "mdi:cellphone-check",
+        "state": {
+          "on": "mdi:cellphone-remove",
+          "off": "mdi:cellphone-check"
+        }
+      },
+      "plaintext_secrets": {
+        "default": "mdi:file-lock",
+        "state": {
+          "on": "mdi:file-alert",
+          "off": "mdi:file-lock"
+        }
+      },
+      "inactive_users": {
+        "default": "mdi:account-check",
+        "state": {
+          "on": "mdi:account-clock",
+          "off": "mdi:account-check"
+        }
+      },
+      "ssl_certificate": {
+        "default": "mdi:certificate",
+        "state": {
+          "on": "mdi:certificate-outline",
+          "off": "mdi:certificate"
         }
       }
     },

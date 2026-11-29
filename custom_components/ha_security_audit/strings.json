@@ -21,14 +21,18 @@
           "scan_interval_hours": "Audit interval",
           "stale_token_days": "Flag long-lived tokens unused for",
           "failed_login_threshold": "Failed logins per 24 h before it is serious",
-          "create_repairs": "Show every finding under Settings → Repairs"
+          "create_repairs": "Show every finding under Settings → Repairs",
+          "notify_new_logins": "Notify about logins from new devices or IPs",
+          "online_checks": "Online checks (GitHub vulnerabilities, SSL certificate)"
         },
         "data_description": {
           "notify_service": "E.g. notify.mobile_app_your_phone. The notification gets a \"Block IP\" button. Leave empty to use a persistent notification.",
           "ip_threshold": "When one IP reaches this many failed logins within the time window, you get a push notification.",
           "ip_window_minutes": "Window, in minutes, for counting failed logins per IP.",
           "stale_token_days": "Tokens not used within this many days are reported.",
-          "failed_login_threshold": "Below this number failed logins are reported as low severity."
+          "failed_login_threshold": "Below this number failed logins are reported as low severity.",
+          "notify_new_logins": "Sends a push when a user logs in from a new device or a new public IP. Public IPs get a Block IP button.",
+          "online_checks": "Looks up known vulnerabilities and maintenance status on GitHub (cached 24 h) and checks the external URL's certificate."
         }
       }
     }
@@ -107,6 +111,12 @@
       },
       "last_audit": {
         "name": "Last audit"
+      },
+      "latest_backup": {
+        "name": "Latest backup"
+      },
+      "ssl_days_left": {
+        "name": "SSL certificate days left"
       }
     },
     "binary_sensor": {
@@ -249,6 +259,246 @@
             "name": "Details"
           }
         }
+      },
+      "apps_insecure": {
+        "name": "Insecure apps",
+        "state_attributes": {
+          "problem": {
+            "name": "Problem"
+          },
+          "severity": {
+            "name": "Severity",
+            "state": {
+              "critical": "Critical",
+              "high": "High",
+              "medium": "Medium",
+              "low": "Low"
+            }
+          },
+          "details": {
+            "name": "Details"
+          }
+        }
+      },
+      "ssh_insecure": {
+        "name": "SSH insecure",
+        "state_attributes": {
+          "problem": {
+            "name": "Problem"
+          },
+          "severity": {
+            "name": "Severity",
+            "state": {
+              "critical": "Critical",
+              "high": "High",
+              "medium": "Medium",
+              "low": "Low"
+            }
+          },
+          "details": {
+            "name": "Details"
+          }
+        }
+      },
+      "backup_problem": {
+        "name": "Backup problem",
+        "state_attributes": {
+          "problem": {
+            "name": "Problem"
+          },
+          "severity": {
+            "name": "Severity",
+            "state": {
+              "critical": "Critical",
+              "high": "High",
+              "medium": "Medium",
+              "low": "Low"
+            }
+          },
+          "details": {
+            "name": "Details"
+          }
+        }
+      },
+      "vulnerabilities": {
+        "name": "Known vulnerabilities",
+        "state_attributes": {
+          "problem": {
+            "name": "Problem"
+          },
+          "severity": {
+            "name": "Severity",
+            "state": {
+              "critical": "Critical",
+              "high": "High",
+              "medium": "Medium",
+              "low": "Low"
+            }
+          },
+          "details": {
+            "name": "Details"
+          }
+        }
+      },
+      "unmaintained_integrations": {
+        "name": "Unmaintained integrations",
+        "state_attributes": {
+          "problem": {
+            "name": "Problem"
+          },
+          "severity": {
+            "name": "Severity",
+            "state": {
+              "critical": "Critical",
+              "high": "High",
+              "medium": "Medium",
+              "low": "Low"
+            }
+          },
+          "details": {
+            "name": "Details"
+          }
+        }
+      },
+      "proxy_misconfigured": {
+        "name": "Proxy misconfigured",
+        "state_attributes": {
+          "problem": {
+            "name": "Problem"
+          },
+          "severity": {
+            "name": "Severity",
+            "state": {
+              "critical": "Critical",
+              "high": "High",
+              "medium": "Medium",
+              "low": "Low"
+            }
+          },
+          "details": {
+            "name": "Details"
+          }
+        }
+      },
+      "public_webhooks": {
+        "name": "Public webhooks",
+        "state_attributes": {
+          "problem": {
+            "name": "Problem"
+          },
+          "severity": {
+            "name": "Severity",
+            "state": {
+              "critical": "Critical",
+              "high": "High",
+              "medium": "Medium",
+              "low": "Low"
+            }
+          },
+          "details": {
+            "name": "Details"
+          }
+        }
+      },
+      "exposed_secure_entities": {
+        "name": "Locks exposed to assistants",
+        "state_attributes": {
+          "problem": {
+            "name": "Problem"
+          },
+          "severity": {
+            "name": "Severity",
+            "state": {
+              "critical": "Critical",
+              "high": "High",
+              "medium": "Medium",
+              "low": "Low"
+            }
+          },
+          "details": {
+            "name": "Details"
+          }
+        }
+      },
+      "stale_devices": {
+        "name": "Inactive devices",
+        "state_attributes": {
+          "problem": {
+            "name": "Problem"
+          },
+          "severity": {
+            "name": "Severity",
+            "state": {
+              "critical": "Critical",
+              "high": "High",
+              "medium": "Medium",
+              "low": "Low"
+            }
+          },
+          "details": {
+            "name": "Details"
+          }
+        }
+      },
+      "plaintext_secrets": {
+        "name": "Passwords in YAML",
+        "state_attributes": {
+          "problem": {
+            "name": "Problem"
+          },
+          "severity": {
+            "name": "Severity",
+            "state": {
+              "critical": "Critical",
+              "high": "High",
+              "medium": "Medium",
+              "low": "Low"
+            }
+          },
+          "details": {
+            "name": "Details"
+          }
+        }
+      },
+      "inactive_users": {
+        "name": "Inactive users",
+        "state_attributes": {
+          "problem": {
+            "name": "Problem"
+          },
+          "severity": {
+            "name": "Severity",
+            "state": {
+              "critical": "Critical",
+              "high": "High",
+              "medium": "Medium",
+              "low": "Low"
+            }
+          },
+          "details": {
+            "name": "Details"
+          }
+        }
+      },
+      "ssl_certificate": {
+        "name": "SSL certificate",
+        "state_attributes": {
+          "problem": {
+            "name": "Problem"
+          },
+          "severity": {
+            "name": "Severity",
+            "state": {
+              "critical": "Critical",
+              "high": "High",
+              "medium": "Medium",
+              "low": "Low"
+            }
+          },
+          "details": {
+            "name": "Details"
+          }
+        }
       }
     },
     "button": {
@@ -305,6 +555,94 @@
     "updates_pending": {
       "title": "Updates pending",
       "description": "{count} other updates are available."
+    },
+    "app_protection_disabled": {
+      "title": "Apps with protection mode disabled",
+      "description": "Protection mode is turned off for: {apps}. These apps can then access the host and Home Assistant's internals freely. Turn Protection mode back on in the app's Info tab unless the app's documentation says it needs it off."
+    },
+    "app_elevated": {
+      "title": "Apps with extended system access",
+      "description": "These apps run with extended rights: {apps}. That can be legitimate (e.g. Frigate for hardware), but an app with such rights can take over the system if it is compromised. Remove apps you don't use."
+    },
+    "app_apparmor_disabled": {
+      "title": "Apps without AppArmor",
+      "description": "AppArmor isolation is disabled for: {apps}."
+    },
+    "ssh_password": {
+      "title": "SSH allows password login",
+      "description": "The app {app} accepts SSH logins with a password (exposed port: {port}). Passwords can be brute-forced. Add your public key under authorized_keys, remove the password in the app's Configuration tab, and close the port if you don't need SSH from the network."
+    },
+    "ssh_port_open": {
+      "title": "SSH port is open",
+      "description": "The app {app} exposes SSH on port {port}. Login only works with keys, which is good. If you only use the web terminal, remove the port number in the app's Network settings."
+    },
+    "no_backup": {
+      "title": "No backups found",
+      "description": "Home Assistant has no backups. Set up automatic backups under Settings → System → Backups."
+    },
+    "backup_old": {
+      "title": "Latest backup is old",
+      "description": "The newest backup is {days} days old (limit: {max_days} days). Check that automatic backups run under Settings → System → Backups."
+    },
+    "backup_unencrypted": {
+      "title": "Backups are not encrypted",
+      "description": "Automatic backups are created without encryption, so anyone with the file can read your passwords and tokens. Turn on encryption under Settings → System → Backups and keep the encryption key safe."
+    },
+    "backup_not_offsite": {
+      "title": "Backups are only stored locally",
+      "description": "All backups are stored on the Home Assistant machine itself. If the disk dies or the machine is stolen, the backups are gone too. Add an off-site location (Home Assistant Cloud, Google Drive, a NAS, etc.) under Settings → System → Backups."
+    },
+    "core_vulnerable": {
+      "title": "Home Assistant has known vulnerabilities",
+      "description": "Home Assistant {version} is affected by: {advisories}. Update Home Assistant as soon as possible."
+    },
+    "integration_vulnerable": {
+      "title": "Custom integrations with known vulnerabilities",
+      "description": "Known vulnerabilities: {integrations}. Update or remove these integrations in the Marketplace."
+    },
+    "integration_archived": {
+      "title": "Custom integrations no longer maintained",
+      "description": "These repositories are archived on GitHub and will not get security fixes: {integrations}. Look for a replacement."
+    },
+    "integration_unmaintained": {
+      "title": "Custom integrations not updated for a long time",
+      "description": "Not updated for more than {days} days: {integrations}. Consider whether you still need them."
+    },
+    "trusted_proxies_broad": {
+      "title": "trusted_proxies is far too broad",
+      "description": "trusted_proxies includes {networks}. Anyone on the internet can then fake their IP address and bypass the IP ban. Limit trusted_proxies under http: in configuration.yaml to your proxy's own address (e.g. 172.30.33.0/24 for the Cloudflared app)."
+    },
+    "public_webhooks": {
+      "title": "Webhooks reachable from the internet",
+      "description": "These automations have webhook triggers with local_only: false: {automations}. Anyone who knows or guesses the webhook ID can run them. Use a long random webhook ID, or set local_only: true."
+    },
+    "exposed_secure_entities": {
+      "title": "Locks or alarms exposed to voice assistants",
+      "description": "These security devices are exposed to voice assistants: {entities}. Anyone who can talk to the assistant could unlock or disarm them. Remove them under Settings → Voice assistants → Expose, or require a PIN."
+    },
+    "stale_devices": {
+      "title": "Companion app devices not seen for a long time",
+      "description": "Not active for more than {days} days: {devices}. An old or lost phone can still have access. Remove the device under Settings → Devices & services → Mobile App."
+    },
+    "plaintext_secrets": {
+      "title": "Passwords written directly in YAML",
+      "description": "{count} passwords/tokens are written directly in YAML files instead of secrets.yaml: {locations}. Move them to secrets.yaml and use !secret, so they don't end up in shares or backups of the configuration."
+    },
+    "inactive_users": {
+      "title": "Users that haven't logged in for a long time",
+      "description": "Not used for more than {days} days: {users}. Deactivate or delete accounts that are no longer used under Settings → People → Users."
+    },
+    "ssl_invalid": {
+      "title": "SSL certificate is invalid",
+      "description": "The certificate for {host} failed verification: {error}. Browsers and the Companion app may refuse to connect, and the connection may be intercepted."
+    },
+    "ssl_expired": {
+      "title": "SSL certificate has expired",
+      "description": "The certificate for {host} has expired. Renew it now."
+    },
+    "ssl_expiring": {
+      "title": "SSL certificate expires soon",
+      "description": "The certificate for {host} expires in {days} days. Check that automatic renewal works."
     }
   },
   "services": {

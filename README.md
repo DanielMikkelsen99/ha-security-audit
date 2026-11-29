@@ -20,6 +20,26 @@ A custom integration that continuously audits your Home Assistant instance for c
 | Core / OS / Supervisor update pending | Medium |
 | More than two administrators | Low |
 | Other updates pending | Low |
+| **Apps (add-ons)** with Protection mode off | High |
+| Apps with full access / Docker API / host PID | Medium |
+| Apps with AppArmor disabled | Low |
+| SSH app accepting password logins (high if the port is open) | High / Medium |
+| SSH port open (keys only) | Low |
+| No backups | High |
+| Latest backup older than 7 days | Medium |
+| Automatic backups unencrypted | Medium |
+| Backups stored only on the HA machine | Medium |
+| Home Assistant version with known security advisories (GitHub) | Critical |
+| Custom integrations with known security advisories | High |
+| Custom integrations archived on GitHub | Medium |
+| Custom integrations not updated for a year | Low |
+| `trusted_proxies` containing `0.0.0.0/0` or huge public ranges | High |
+| Webhook triggers with `local_only: false` | Medium |
+| Locks, alarms and garage doors exposed to Assist / Alexa / Google | Medium |
+| Passwords/tokens written directly in YAML instead of `!secret` | Medium |
+| Companion app devices inactive for 30 days | Low |
+| Users that haven't logged in for N days | Low |
+| External URL certificate invalid / expired / expiring within 14 days | High / Critical / Medium |
 
 The score starts at 100 and deducts 25 / 15 / 8 / 3 points per critical / high / medium / low finding.
 
@@ -48,6 +68,16 @@ Requirements and safety:
 The services `ha_security_audit.block_ip` and `ha_security_audit.unblock_ip` do the same from automations or Developer tools.
 
 Events: `ha_security_audit_ip_threshold` (threshold reached) and `ha_security_audit_ip_blocked`.
+
+## New login alerts
+
+Every minute the integration checks which devices and IP addresses each user logs in from. When a user logs in on a **new device**, or from a **new public IP**, you get a push notification (with a **Block IP** button for public IPs). The first run only records what's already there, so you're not flooded. The event `ha_security_audit_new_login` is fired as well.
+
+## Online checks
+
+Known vulnerabilities and maintenance status are looked up on GitHub (Home Assistant's own security advisories and each custom integration's repository). Responses are cached for 24 hours to stay within GitHub's rate limit. The external URL's TLS certificate is checked too. Turn this off under **Configure → Online checks** if you want the integration to be fully offline.
+
+Secret values are never read into sensors or Repairs: the YAML scan only reports file, line and key name.
 
 ## Failed login events
 
@@ -82,6 +112,6 @@ The integration ships its own icon and logo in `brand/`, which Home Assistant 20
 
 ## Notes
 
-- Everything runs locally. Nothing is sent anywhere.
+- Apart from the optional online checks (GitHub API, your own external URL), everything runs locally and nothing about your system is sent anywhere.
 - IP ban detection uses an internal Home Assistant API. If that API changes, the check is skipped instead of failing.
 - Failed logins are counted from the moment the integration starts, so the count resets after a restart.

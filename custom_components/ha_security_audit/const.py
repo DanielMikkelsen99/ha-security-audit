@@ -20,13 +20,18 @@ DEFAULT_CREATE_REPAIRS = True
 CONF_NOTIFY_SERVICE = "notify_service"
 CONF_IP_THRESHOLD = "ip_threshold"
 CONF_IP_WINDOW = "ip_window_minutes"
+CONF_NOTIFY_NEW_LOGINS = "notify_new_logins"
+CONF_ONLINE_CHECKS = "online_checks"
 
 DEFAULT_IP_THRESHOLD = 5
 DEFAULT_IP_WINDOW = 15
+DEFAULT_NOTIFY_NEW_LOGINS = True
+DEFAULT_ONLINE_CHECKS = True
 
 EVENT_FAILED_LOGIN = f"{DOMAIN}_failed_login"
 EVENT_IP_THRESHOLD = f"{DOMAIN}_ip_threshold"
 EVENT_IP_BLOCKED = f"{DOMAIN}_ip_blocked"
+EVENT_NEW_LOGIN = f"{DOMAIN}_new_login"
 
 # Actionable notification identifiers (mobile_app). The IP is appended.
 ACTION_BLOCK_PREFIX = "SECAUDIT_BLOCK_"
@@ -90,3 +95,29 @@ LOCAL_TEXTS: dict[str, dict[str, str]] = {
 def local_texts(language: str | None) -> dict[str, str]:
     """Return UI texts for the given HA language."""
     return LOCAL_TEXTS.get((language or "en").split("-")[0], LOCAL_TEXTS["en"])
+
+# ---- Extended checks -------------------------------------------------------
+SSH_APP_SLUGS = {"core_ssh", "a0d7b954_ssh"}
+BACKUP_MAX_AGE_DAYS = 7
+STALE_DEVICE_DAYS = 30
+UNMAINTAINED_DAYS = 365
+SSL_WARN_DAYS = 14
+GITHUB_CACHE_HOURS = 24
+
+SECURE_DOMAINS = {"lock", "alarm_control_panel", "cover"}
+SECURE_COVER_CLASSES = {"garage", "gate", "door"}
+
+# YAML keys whose values should live in secrets.yaml.
+SECRET_KEYS = (
+    "password",
+    "passwd",
+    "api_key",
+    "apikey",
+    "api_token",
+    "access_token",
+    "token",
+    "secret",
+    "client_secret",
+    "private_key",
+    "api_password",
+)

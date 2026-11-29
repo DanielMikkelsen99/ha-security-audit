@@ -16,6 +16,8 @@ from homeassistant.util import dt as dt_util
 
 from .blocking import BlockError, async_block_ip, can_block, get_ban_manager, parse_ip
 from .checks import AuditResult, async_run_audit
+from .checks_remote import GitHubCache
+from .login_monitor import LoginMonitor, is_public_ip
 from .const import (
     ACTION_BLOCK_PREFIX,
     ACTION_IGNORE_PREFIX,
@@ -24,13 +26,17 @@ from .const import (
     CONF_FAILED_LOGIN_THRESHOLD,
     CONF_IP_THRESHOLD,
     CONF_IP_WINDOW,
+    CONF_NOTIFY_NEW_LOGINS,
     CONF_NOTIFY_SERVICE,
+    CONF_ONLINE_CHECKS,
     CONF_SCAN_INTERVAL,
     CONF_STALE_TOKEN_DAYS,
     DEFAULT_CREATE_REPAIRS,
     DEFAULT_FAILED_LOGIN_THRESHOLD,
     DEFAULT_IP_THRESHOLD,
     DEFAULT_IP_WINDOW,
+    DEFAULT_NOTIFY_NEW_LOGINS,
+    DEFAULT_ONLINE_CHECKS,
     DEFAULT_SCAN_INTERVAL,
     DEFAULT_STALE_TOKEN_DAYS,
     DOMAIN,
@@ -67,6 +73,10 @@ _TEXTS = {
         "blocked_title": "✅ IP blocked",
         "blocked_message": "{ip} is now blocked in Home Assistant.",
         "failed_title": "⚠️ Could not block IP",
+        "login_title": "🔐 New login to Home Assistant",
+        "login_device": "{user} logged in on a new device: {client}",
+        "login_ip": "{user} used Home Assistant from a new IP: {ip}",
+        "login_from": " from {ip}",
     },
     "da": {
         "title": "🚨 Mislykkede logins til Home Assistant",
@@ -77,6 +87,10 @@ _TEXTS = {
         "blocked_title": "✅ IP blokeret",
         "blocked_message": "{ip} er nu blokeret i Home Assistant.",
         "failed_title": "⚠️ Kunne ikke blokere IP",
+        "login_title": "🔐 Nyt login til Home Assistant",
+        "login_device": "{user} loggede ind på en ny enhed: {client}",
+        "login_ip": "{user} brugte Home Assistant fra en ny IP: {ip}",
+        "login_from": " fra {ip}",
     },
 }
 
@@ -123,6 +137,10 @@ class SecurityAuditCoordinator(DataUpdateCoordinator[AuditResult]):
         self._alerted: dict[str, datetime] = {}
         self._handler: _FailedLoginHandler | None = None
         self._active_issues: set[str] = set()
+        self._github = GitHubCache()
+        self._login_monitor = LoginMonitor(
+            hass, entry.entry_id, self._async_new_login
+        )
 
     # ---- options -------------------------------------------------------------
 
@@ -152,6 +170,36 @@ class SecurityAuditCoordinator(DataUpdateCoordinator[AuditResult]):
                 MOBILE_APP_ACTION_EVENT, self._handle_notification_action
             )
         )
+
+    async def async_start_login_monitor(self) -> None:
+        """Start watching for logins from new devices / IPs."""
+        await self._login_monitor.async_start()
+        self.config_entry.async_on_unload(self._login_monitor.async_stop)
+
+    async def _async_new_login(self, event: dict) -> None:
+        """Notify about a login from a new device or a new public IP."""
+        if not self.config_entry.options.get(
+            CONF_NOTIFY_NEW_LOGINS, DEFAULT_NOTIFY_NEW_LOGINS
+        ):
+            return
+        texts = self._texts
+        ip = event.get("ip") or ""
+        if event.get("new_device"):
+            message = texts["login_device"].format(**event)
+            if ip:
+                message += texts["login_from"].format(ip=ip)
+        else:
+            message = texts["login_ip"].format(**event)
+
+        data: dict = {"tag": f"{DOMAIN}_login_{ip}", "push": {"interruption-level": "time-sensitive"}}
+        if is_public_ip(ip) and can_block(self.hass):
+            # Allow blocking straight from the notification.
+            self._alerted[ip] = dt_util.utcnow()
+            data["actions"] = [
+                {"action": f"{ACTION_BLOCK_PREFIX}{ip}", "title": texts["block"]},
+                {"action": f"{ACTION_IGNORE_PREFIX}{ip}", "title": texts["ignore"]},
+            ]
+        await self._async_notify(texts["login_title"], message, data)
 
     @callback
     def stop_monitoring(self) -> None:
@@ -307,6 +355,8 @@ class SecurityAuditCoordinator(DataUpdateCoordinator[AuditResult]):
                 failed_login_threshold=options.get(
                     CONF_FAILED_LOGIN_THRESHOLD, DEFAULT_FAILED_LOGIN_THRESHOLD
                 ),
+                github_cache=self._github,
+                online_checks=options.get(CONF_ONLINE_CHECKS, DEFAULT_ONLINE_CHECKS),
             )
         except Exception as err:
             raise UpdateFailed(f"Security audit failed: {err}") from err
