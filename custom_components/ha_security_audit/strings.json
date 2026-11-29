@@ -21,7 +21,7 @@
           "scan_interval_hours": "Audit interval",
           "stale_token_days": "Flag long-lived tokens unused for",
           "failed_login_threshold": "Failed logins per 24 h before it is serious",
-          "create_repairs": "Create Repairs issues for critical and high findings"
+          "create_repairs": "Show every finding under Settings → Repairs"
         },
         "data_description": {
           "notify_service": "E.g. notify.mobile_app_your_phone. The notification gets a \"Block IP\" button. Leave empty to use a persistent notification.",

@@ -21,7 +21,7 @@
           "scan_interval_hours": "Interval mellem tjek",
           "stale_token_days": "Markér langtids-tokens, der ikke er brugt i",
           "failed_login_threshold": "Mislykkede logins pr. 24 t før det er alvorligt",
-          "create_repairs": "Opret reparationer for kritiske og alvorlige fund"
+          "create_repairs": "Vis alle fund under Indstillinger → Reparationer"
         },
         "data_description": {
           "notify_service": "F.eks. notify.mobile_app_din_telefon. Notifikationen får en \"Bloker IP\"-knap. Lad feltet være tomt for at bruge en vedvarende notifikation i HA.",

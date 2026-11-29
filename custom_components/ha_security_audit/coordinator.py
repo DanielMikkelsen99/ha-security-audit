@@ -46,7 +46,10 @@ from .const import (
 
 type SecurityAuditConfigEntry = ConfigEntry[SecurityAuditCoordinator]
 
-_ISSUE_SEVERITY = {SEVERITY_CRITICAL: ir.IssueSeverity.CRITICAL}
+_ISSUE_SEVERITY = {
+    SEVERITY_CRITICAL: ir.IssueSeverity.CRITICAL,
+    SEVERITY_HIGH: ir.IssueSeverity.ERROR,
+}
 
 _FAILED_LOGIN_RE = re.compile(
     r"invalid authentication from (?P<host>\S+) \((?P<ip>[^)]+)\)\."
@@ -345,7 +348,7 @@ class SecurityAuditCoordinator(DataUpdateCoordinator[AuditResult]):
                 key,
                 is_fixable=False,
                 is_persistent=False,
-                severity=_ISSUE_SEVERITY.get(finding.severity, ir.IssueSeverity.ERROR),
+                severity=_ISSUE_SEVERITY.get(finding.severity, ir.IssueSeverity.WARNING),
                 translation_key=key,
                 translation_placeholders=finding.placeholders,
             )

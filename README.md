@@ -2,7 +2,7 @@
 
 # Security Audit for Home Assistant
 
-A custom integration that continuously audits your Home Assistant instance for common security weaknesses and reports them as a **security score**, sensors, and **Repairs** issues.
+A custom integration that continuously audits your Home Assistant instance for common security weaknesses and reports them as a **security score**, sensors, and **Repairs** issues (every finding shows up under *Settings → Repairs* with an explanation and how to fix it).
 
 ## What it checks
 

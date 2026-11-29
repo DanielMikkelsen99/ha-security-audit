@@ -57,8 +57,9 @@ SEVERITY_WEIGHTS: dict[str, int] = {
     SEVERITY_LOW: 3,
 }
 
-# Severities that are surfaced as Repairs issues.
-REPAIR_SEVERITIES = {SEVERITY_CRITICAL, SEVERITY_HIGH}
+# Severities that are surfaced as Repairs issues (all of them, so every
+# finding can be read and acted on from Settings -> Repairs).
+REPAIR_SEVERITIES = {SEVERITY_CRITICAL, SEVERITY_HIGH, SEVERITY_MEDIUM, SEVERITY_LOW}
 
 CORE_UPDATE_ENTITIES = {
     "update.home_assistant_core_update",
