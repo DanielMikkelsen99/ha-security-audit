@@ -25,7 +25,7 @@ class SecurityAuditEntity(CoordinatorEntity[SecurityAuditCoordinator]):
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, entry_id)},
             name="Security Audit",
-            manufacturer="DM Company",
+            manufacturer="Security Audit",
             entry_type=DeviceEntryType.SERVICE,
-            sw_version="0.2.2",
+            sw_version="0.2.3",
         )
