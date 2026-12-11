@@ -1,0 +1,27 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check versions match tag
+        run: |
+          TAG="${GITHUB_REF_NAME#v}"
+          grep -q "\"version\": \"$TAG\"" custom_components/ha_security_audit/manifest.json || { echo "manifest.json version != $GITHUB_REF_NAME"; exit 1; }
+      - name: Zip the integration for HACS (counted as a download on each install)
+        run: |
+          cd custom_components/ha_security_audit
+          zip -r "$GITHUB_WORKSPACE/ha_security_audit.zip" . -x '*__pycache__*'
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: ha_security_audit.zip
+          generate_release_notes: true
