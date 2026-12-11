@@ -102,6 +102,8 @@ automation:
 
 ## Installation
 
+[![Open your Home Assistant instance and open this repository in the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=DanielMikkelsen99&repository=ha-security-audit&category=integration)
+
 **HACS:** add this repository as a custom repository (type *Integration*), install **Security Audit**, restart, then add it under *Settings → Devices & services*.
 
 **Manual:** copy `custom_components/ha_security_audit` into your `config/custom_components/` folder and restart.
