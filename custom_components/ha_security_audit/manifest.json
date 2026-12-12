@@ -1,7 +1,7 @@
 {
   "domain": "ha_security_audit",
   "name": "Security Audit",
-  "after_dependencies": ["cloud"],
+  "after_dependencies": ["backup", "cloud", "hassio"],
   "codeowners": ["@DanielMikkelsen99"],
   "config_flow": true,
   "dependencies": ["http"],
