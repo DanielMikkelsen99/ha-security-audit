@@ -17,7 +17,7 @@ from homeassistant.loader import async_get_integration
 
 from .blocking import async_block_ip, async_unblock_ip
 from .const import ATTR_IP, DOMAIN, EVENT_IP_BLOCKED, SERVICE_BLOCK_IP, SERVICE_UNBLOCK_IP
-from .coordinator import SecurityAuditConfigEntry, SecurityAuditCoordinator, github_store
+from .coordinator import SecurityAuditConfigEntry, SecurityAuditCoordinator, decisions_store, github_store
 
 PLATFORMS = [Platform.BINARY_SENSOR, Platform.BUTTON, Platform.SENSOR]
 
@@ -58,6 +58,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: SecurityAuditConfigEntry
     entry.async_on_unload(coordinator.stop_monitoring)
     entry.async_on_unload(coordinator.clear_repairs)
 
+    await coordinator.async_load_decisions()
     await coordinator.async_config_entry_first_refresh()
     await coordinator.async_start_login_monitor()
 
@@ -82,7 +83,8 @@ async def async_unload_entry(hass: HomeAssistant, entry: SecurityAuditConfigEntr
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: SecurityAuditConfigEntry) -> None:
-    """Delete the stored GitHub answers when the integration is removed."""
+    """Delete what is stored when the integration is removed."""
+    await decisions_store(hass, entry.entry_id).async_remove()
     await github_store(hass, entry.entry_id).async_remove()
 
 

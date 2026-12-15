@@ -50,8 +50,19 @@ class AuditBinarySensor(SecurityAuditEntity, BinarySensorEntity):
             if f.key in CHECK_FINDINGS[self.entity_description.key]
         ]
         if not matches:
+            texts = local_texts(self.hass.config.language)
             reason = self.coordinator.data.unchecked.get(self.entity_description.key)
-            return {"details": local_texts(self.hass.config.language)[reason or "ok"]}
+            lines = [texts[reason]] if reason else []
+            for f in self.coordinator.data.accepted:
+                if f.key not in CHECK_FINDINGS[self.entity_description.key]:
+                    continue
+                line = texts["accepted"].format(title=f.title)
+                if f.decision["until"]:
+                    line += f" ({texts['until'].format(date=f.decision['until'])})"
+                if f.decision["note"]:
+                    line += f" – {f.decision['note']}"
+                lines.append(line)
+            return {"details": "\n\n".join(lines) or texts["ok"]}
         worst = min(matches, key=lambda f: SEVERITY_ORDER.index(f.severity))
         return {
             "severity": worst.severity,

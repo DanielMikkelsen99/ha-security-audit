@@ -13,6 +13,15 @@
   "options": {
     "step": {
       "init": {
+        "title": "Security Audit",
+        "description": "Hvad vil du gøre?",
+        "menu_options": {
+          "settings": "Indstillinger",
+          "accept": "Accepter en risiko",
+          "withdraw": "Fortryd en accepteret risiko"
+        }
+      },
+      "settings": {
         "title": "Indstillinger for sikkerhedsaudit",
         "data": {
           "notify_service": "Tjeneste til push-notifikation",
@@ -25,7 +34,8 @@
           "notify_new_logins": "Advar om logins fra nye enheder",
           "online_checks": "Online-tjek (sårbarheder på GitHub, SSL-certifikat)",
           "alert_new_networks": "Advar også om logins fra nye netværk",
-          "trusted_login_networks": "Betroede netværk (giver aldrig besked)"
+          "trusted_login_networks": "Betroede netværk (giver aldrig besked)",
+          "notify_new_findings": "Giv besked om nye fund"
         },
         "data_description": {
           "notify_service": "F.eks. notify.mobile_app_din_telefon. Notifikationen får en \"Bloker IP\"-knap. Lad feltet være tomt for at bruge en vedvarende notifikation i HA.",
@@ -36,9 +46,35 @@
           "notify_new_logins": "Sender en push, når en bruger logger ind på en ny enhed. Offentlige IP'er får en Bloker IP-knap.",
           "online_checks": "Slår kendte sårbarheder og vedligeholdelse op på GitHub (gemmes i 24 t) og tjekker certifikatet på den eksterne URL.",
           "alert_new_networks": "Advar også, når en kendt enhed bruges fra et nyt netværk. Adresser i samme /24 (IPv4) eller /48 (IPv6) tæller som samme netværk. Kan give mange beskeder ved mobildata, iCloud Private Relay eller AI-assistenter.",
-          "trusted_login_networks": "IP'er eller CIDR-net adskilt af komma, f.eks. 160.79.104.0/21 for Claude (Anthropic)."
+          "trusted_login_networks": "IP'er eller CIDR-net adskilt af komma, f.eks. 160.79.104.0/21 for Claude (Anthropic).",
+          "notify_new_findings": "Sender en push, når et tjek finder noget, der ikke var der sidst, og fortæller, hvordan scoren har ændret sig. Opdateringer og mislykkede logins er ikke med."
         }
+      },
+      "accept": {
+        "title": "Accepter risikoen",
+        "description": "Fundet koster ikke længere point og forsvinder fra Reparationer. Det kommer igen, hvis det bliver mere alvorligt eller handler om noget nyt, for eksempel en bruger eller app mere.",
+        "data": {
+          "finding": "Fund",
+          "note": "Note",
+          "until": "Accepter til og med"
+        },
+        "data_description": {
+          "note": "Hvorfor det er i orden, til dig selv senere.",
+          "until": "Den sidste dag, det er accepteret. Lad feltet være tomt, hvis der ikke er en slutdato."
+        },
+        "submit": "Accepter"
+      },
+      "withdraw": {
+        "title": "Fortryd en accepteret risiko",
+        "description": "Dem, du vælger, tæller som problemer igen.",
+        "data": {
+          "findings": "Accepterede risici"
+        },
+        "submit": "Fortryd"
       }
+    },
+    "error": {
+      "until_past": "Datoen er allerede passeret."
     }
   },
   "entity": {
@@ -60,6 +96,9 @@
           },
           "not_checked": {
             "name": "Ikke tjekket"
+          },
+          "accepted": {
+            "name": "Accepterede risici"
           }
         }
       },
@@ -517,139 +556,1158 @@
   "issues": {
     "legacy_api_password": {
       "title": "Gammelt API-password er slået til",
-      "description": "Login-metoden `legacy_api_password` er aktiv. Den er udfaset og lukker alle ind, der kender det fælles password. Fjern den fra `homeassistant: auth_providers` i configuration.yaml."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Gammelt API-password er slået til",
+            "description": "Login-metoden `legacy_api_password` er aktiv. Den er udfaset og lukker alle ind, der kender det fælles password. Fjern den fra `homeassistant: auth_providers` i configuration.yaml.",
+            "menu_options": {
+              "accept": "Accepter risikoen"
+            }
+          },
+          "accept": {
+            "title": "Accepter risikoen",
+            "description": "Fundet koster ikke længere point og forsvinder fra Reparationer. Det kommer igen, hvis det bliver mere alvorligt eller handler om noget nyt, for eksempel en bruger eller app mere.",
+            "data": {
+              "note": "Note",
+              "until": "Accepter til og med"
+            },
+            "data_description": {
+              "note": "Hvorfor det er i orden, til dig selv senere.",
+              "until": "Den sidste dag, det er accepteret. Lad feltet være tomt, hvis der ikke er en slutdato."
+            },
+            "submit": "Accepter"
+          }
+        },
+        "error": {
+          "until_past": "Datoen er allerede passeret."
+        },
+        "abort": {
+          "gone": "Fundet er der ikke længere."
+        }
+      }
     },
     "trusted_networks_bypass": {
       "title": "Betroede netværk springer login over",
-      "description": "`trusted_networks` har `allow_bypass_login` slået til, så enheder på de netværk logges ind uden adgangskode. Slå `allow_bypass_login` fra eller indsnævr netværkene."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Betroede netværk springer login over",
+            "description": "`trusted_networks` har `allow_bypass_login` slået til, så enheder på de netværk logges ind uden adgangskode. Slå `allow_bypass_login` fra eller indsnævr netværkene.",
+            "menu_options": {
+              "accept": "Accepter risikoen"
+            }
+          },
+          "accept": {
+            "title": "Accepter risikoen",
+            "description": "Fundet koster ikke længere point og forsvinder fra Reparationer. Det kommer igen, hvis det bliver mere alvorligt eller handler om noget nyt, for eksempel en bruger eller app mere.",
+            "data": {
+              "note": "Note",
+              "until": "Accepter til og med"
+            },
+            "data_description": {
+              "note": "Hvorfor det er i orden, til dig selv senere.",
+              "until": "Den sidste dag, det er accepteret. Lad feltet være tomt, hvis der ikke er en slutdato."
+            },
+            "submit": "Accepter"
+          }
+        },
+        "error": {
+          "until_past": "Datoen er allerede passeret."
+        },
+        "abort": {
+          "gone": "Fundet er der ikke længere."
+        }
+      }
     },
     "trusted_networks": {
       "title": "Login via betroede netværk er slået til",
-      "description": "Enheder på de betroede netværk kan logge ind uden adgangskode. Sørg for, at netværkene er så snævre som muligt."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Login via betroede netværk er slået til",
+            "description": "Enheder på de betroede netværk kan logge ind uden adgangskode. Sørg for, at netværkene er så snævre som muligt.",
+            "menu_options": {
+              "accept": "Accepter risikoen"
+            }
+          },
+          "accept": {
+            "title": "Accepter risikoen",
+            "description": "Fundet koster ikke længere point og forsvinder fra Reparationer. Det kommer igen, hvis det bliver mere alvorligt eller handler om noget nyt, for eksempel en bruger eller app mere.",
+            "data": {
+              "note": "Note",
+              "until": "Accepter til og med"
+            },
+            "data_description": {
+              "note": "Hvorfor det er i orden, til dig selv senere.",
+              "until": "Den sidste dag, det er accepteret. Lad feltet være tomt, hvis der ikke er en slutdato."
+            },
+            "submit": "Accepter"
+          }
+        },
+        "error": {
+          "until_past": "Datoen er allerede passeret."
+        },
+        "abort": {
+          "gone": "Fundet er der ikke længere."
+        }
+      }
     },
     "admin_without_mfa": {
       "title": "Administratorer uden totrinsbekræftelse",
-      "description": "Disse administratorer kan logge ind udefra uden 2FA: {users}. Hver bruger bør slå TOTP til under Profil → Sikkerhed → Multifaktorgodkendelse."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Administratorer uden totrinsbekræftelse",
+            "description": "Disse administratorer kan logge ind udefra uden 2FA: {users}. Hver bruger bør slå TOTP til under Profil → Sikkerhed → Multifaktorgodkendelse.",
+            "menu_options": {
+              "accept": "Accepter risikoen"
+            }
+          },
+          "accept": {
+            "title": "Accepter risikoen",
+            "description": "Fundet koster ikke længere point og forsvinder fra Reparationer. Det kommer igen, hvis det bliver mere alvorligt eller handler om noget nyt, for eksempel en bruger eller app mere.",
+            "data": {
+              "note": "Note",
+              "until": "Accepter til og med"
+            },
+            "data_description": {
+              "note": "Hvorfor det er i orden, til dig selv senere.",
+              "until": "Den sidste dag, det er accepteret. Lad feltet være tomt, hvis der ikke er en slutdato."
+            },
+            "submit": "Accepter"
+          }
+        },
+        "error": {
+          "until_past": "Datoen er allerede passeret."
+        },
+        "abort": {
+          "gone": "Fundet er der ikke længere."
+        }
+      }
     },
     "user_without_mfa": {
       "title": "Brugere uden totrinsbekræftelse",
-      "description": "Disse brugere kan logge ind udefra uden 2FA: {users}. Hver bruger skal selv slå TOTP til på sin egen konto under Profil → Sikkerhed → Multifaktorgodkendelse."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Brugere uden totrinsbekræftelse",
+            "description": "Disse brugere kan logge ind udefra uden 2FA: {users}. Hver bruger skal selv slå TOTP til på sin egen konto under Profil → Sikkerhed → Multifaktorgodkendelse.",
+            "menu_options": {
+              "accept": "Accepter risikoen"
+            }
+          },
+          "accept": {
+            "title": "Accepter risikoen",
+            "description": "Fundet koster ikke længere point og forsvinder fra Reparationer. Det kommer igen, hvis det bliver mere alvorligt eller handler om noget nyt, for eksempel en bruger eller app mere.",
+            "data": {
+              "note": "Note",
+              "until": "Accepter til og med"
+            },
+            "data_description": {
+              "note": "Hvorfor det er i orden, til dig selv senere.",
+              "until": "Den sidste dag, det er accepteret. Lad feltet være tomt, hvis der ikke er en slutdato."
+            },
+            "submit": "Accepter"
+          }
+        },
+        "error": {
+          "until_past": "Datoen er allerede passeret."
+        },
+        "abort": {
+          "gone": "Fundet er der ikke længere."
+        }
+      }
     },
     "many_admins": {
       "title": "Mange administratorer",
-      "description": "Der er {count} administratorkonti. Giv kun admin-rettigheder til dem, der har brug for dem."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Mange administratorer",
+            "description": "Der er {count} administratorkonti. Giv kun admin-rettigheder til dem, der har brug for dem.",
+            "menu_options": {
+              "accept": "Accepter risikoen"
+            }
+          },
+          "accept": {
+            "title": "Accepter risikoen",
+            "description": "Fundet koster ikke længere point og forsvinder fra Reparationer. Det kommer igen, hvis det bliver mere alvorligt eller handler om noget nyt, for eksempel en bruger eller app mere.",
+            "data": {
+              "note": "Note",
+              "until": "Accepter til og med"
+            },
+            "data_description": {
+              "note": "Hvorfor det er i orden, til dig selv senere.",
+              "until": "Den sidste dag, det er accepteret. Lad feltet være tomt, hvis der ikke er en slutdato."
+            },
+            "submit": "Accepter"
+          }
+        },
+        "error": {
+          "until_past": "Datoen er allerede passeret."
+        },
+        "abort": {
+          "gone": "Fundet er der ikke længere."
+        }
+      }
     },
     "stale_tokens": {
       "title": "Ubrugte langtids-tokens",
-      "description": "{count} langtids-tokens er ikke brugt i {days} dage: {tokens}. Slet dem under Profil → Sikkerhed."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Ubrugte langtids-tokens",
+            "description": "{count} langtids-tokens er ikke brugt i {days} dage: {tokens}. Slet dem under Profil → Sikkerhed.",
+            "menu_options": {
+              "accept": "Accepter risikoen"
+            }
+          },
+          "accept": {
+            "title": "Accepter risikoen",
+            "description": "Fundet koster ikke længere point og forsvinder fra Reparationer. Det kommer igen, hvis det bliver mere alvorligt eller handler om noget nyt, for eksempel en bruger eller app mere.",
+            "data": {
+              "note": "Note",
+              "until": "Accepter til og med"
+            },
+            "data_description": {
+              "note": "Hvorfor det er i orden, til dig selv senere.",
+              "until": "Den sidste dag, det er accepteret. Lad feltet være tomt, hvis der ikke er en slutdato."
+            },
+            "submit": "Accepter"
+          }
+        },
+        "error": {
+          "until_past": "Datoen er allerede passeret."
+        },
+        "abort": {
+          "gone": "Fundet er der ikke længere."
+        }
+      }
     },
     "external_without_https": {
       "title": "Ekstern URL bruger HTTP uden kryptering",
-      "description": "Den eksterne URL `{url}` bruger ikke HTTPS, så adgangskoder og tokens sendes ukrypteret over internettet. Brug HTTPS via reverse proxy, Let's Encrypt eller Home Assistant Cloud."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Ekstern URL bruger HTTP uden kryptering",
+            "description": "Den eksterne URL `{url}` bruger ikke HTTPS, så adgangskoder og tokens sendes ukrypteret over internettet. Brug HTTPS via reverse proxy, Let's Encrypt eller Home Assistant Cloud.",
+            "menu_options": {
+              "accept": "Accepter risikoen"
+            }
+          },
+          "accept": {
+            "title": "Accepter risikoen",
+            "description": "Fundet koster ikke længere point og forsvinder fra Reparationer. Det kommer igen, hvis det bliver mere alvorligt eller handler om noget nyt, for eksempel en bruger eller app mere.",
+            "data": {
+              "note": "Note",
+              "until": "Accepter til og med"
+            },
+            "data_description": {
+              "note": "Hvorfor det er i orden, til dig selv senere.",
+              "until": "Den sidste dag, det er accepteret. Lad feltet være tomt, hvis der ikke er en slutdato."
+            },
+            "submit": "Accepter"
+          }
+        },
+        "error": {
+          "until_past": "Datoen er allerede passeret."
+        },
+        "abort": {
+          "gone": "Fundet er der ikke længere."
+        }
+      }
     },
     "ip_ban_disabled": {
       "title": "IP-blokering er slået fra",
-      "description": "Home Assistant kan nås udefra, men `ip_ban_enabled` er ikke aktiv, så brute force-forsøg bliver aldrig blokeret. Tilføj `ip_ban_enabled: true` og `login_attempts_threshold` under `http:`."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "IP-blokering er slået fra",
+            "description": "Home Assistant kan nås udefra, men `ip_ban_enabled` er ikke aktiv, så brute force-forsøg bliver aldrig blokeret. Tilføj `ip_ban_enabled: true` og `login_attempts_threshold` under `http:`.",
+            "menu_options": {
+              "accept": "Accepter risikoen"
+            }
+          },
+          "accept": {
+            "title": "Accepter risikoen",
+            "description": "Fundet koster ikke længere point og forsvinder fra Reparationer. Det kommer igen, hvis det bliver mere alvorligt eller handler om noget nyt, for eksempel en bruger eller app mere.",
+            "data": {
+              "note": "Note",
+              "until": "Accepter til og med"
+            },
+            "data_description": {
+              "note": "Hvorfor det er i orden, til dig selv senere.",
+              "until": "Den sidste dag, det er accepteret. Lad feltet være tomt, hvis der ikke er en slutdato."
+            },
+            "submit": "Accepter"
+          }
+        },
+        "error": {
+          "until_past": "Datoen er allerede passeret."
+        },
+        "abort": {
+          "gone": "Fundet er der ikke længere."
+        }
+      }
     },
     "failed_logins": {
       "title": "Gentagne mislykkede login-forsøg",
-      "description": "{count} mislykkede login-forsøg de seneste 24 timer fra: {ips}. Tjek om IP'erne er kendte, og overvej at blokere dem i din firewall."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Gentagne mislykkede login-forsøg",
+            "description": "{count} mislykkede login-forsøg de seneste 24 timer fra: {ips}. Tjek om IP'erne er kendte, og overvej at blokere dem i din firewall.",
+            "menu_options": {
+              "accept": "Accepter risikoen"
+            }
+          },
+          "accept": {
+            "title": "Accepter risikoen",
+            "description": "Fundet koster ikke længere point og forsvinder fra Reparationer. Det kommer igen, hvis det bliver mere alvorligt eller handler om noget nyt, for eksempel en bruger eller app mere.",
+            "data": {
+              "note": "Note",
+              "until": "Accepter til og med"
+            },
+            "data_description": {
+              "note": "Hvorfor det er i orden, til dig selv senere.",
+              "until": "Den sidste dag, det er accepteret. Lad feltet være tomt, hvis der ikke er en slutdato."
+            },
+            "submit": "Accepter"
+          }
+        },
+        "error": {
+          "until_past": "Datoen er allerede passeret."
+        },
+        "abort": {
+          "gone": "Fundet er der ikke længere."
+        }
+      }
     },
     "core_update_pending": {
       "title": "Home Assistant-opdateringer venter",
-      "description": "Sikkerhedsrelevante opdateringer er klar: {updates}."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Home Assistant-opdateringer venter",
+            "description": "Sikkerhedsrelevante opdateringer er klar: {updates}.",
+            "menu_options": {
+              "accept": "Accepter risikoen"
+            }
+          },
+          "accept": {
+            "title": "Accepter risikoen",
+            "description": "Fundet koster ikke længere point og forsvinder fra Reparationer. Det kommer igen, hvis det bliver mere alvorligt eller handler om noget nyt, for eksempel en bruger eller app mere.",
+            "data": {
+              "note": "Note",
+              "until": "Accepter til og med"
+            },
+            "data_description": {
+              "note": "Hvorfor det er i orden, til dig selv senere.",
+              "until": "Den sidste dag, det er accepteret. Lad feltet være tomt, hvis der ikke er en slutdato."
+            },
+            "submit": "Accepter"
+          }
+        },
+        "error": {
+          "until_past": "Datoen er allerede passeret."
+        },
+        "abort": {
+          "gone": "Fundet er der ikke længere."
+        }
+      }
     },
     "updates_pending": {
       "title": "Opdateringer venter",
-      "description": "{count} andre opdateringer er klar."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Opdateringer venter",
+            "description": "{count} andre opdateringer er klar.",
+            "menu_options": {
+              "accept": "Accepter risikoen"
+            }
+          },
+          "accept": {
+            "title": "Accepter risikoen",
+            "description": "Fundet koster ikke længere point og forsvinder fra Reparationer. Det kommer igen, hvis det bliver mere alvorligt eller handler om noget nyt, for eksempel en bruger eller app mere.",
+            "data": {
+              "note": "Note",
+              "until": "Accepter til og med"
+            },
+            "data_description": {
+              "note": "Hvorfor det er i orden, til dig selv senere.",
+              "until": "Den sidste dag, det er accepteret. Lad feltet være tomt, hvis der ikke er en slutdato."
+            },
+            "submit": "Accepter"
+          }
+        },
+        "error": {
+          "until_past": "Datoen er allerede passeret."
+        },
+        "abort": {
+          "gone": "Fundet er der ikke længere."
+        }
+      }
     },
     "app_protection_disabled": {
       "title": "Apps med beskyttet tilstand slået fra",
-      "description": "Beskyttet tilstand er slået fra for: {apps}. Så kan appen frit tilgå værten og Home Assistants interne dele. Slå Beskyttet tilstand til igen under appens Info-fane, medmindre appens dokumentation kræver, at den er slået fra."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Apps med beskyttet tilstand slået fra",
+            "description": "Beskyttet tilstand er slået fra for: {apps}. Så kan appen frit tilgå værten og Home Assistants interne dele. Slå Beskyttet tilstand til igen under appens Info-fane, medmindre appens dokumentation kræver, at den er slået fra.",
+            "menu_options": {
+              "accept": "Accepter risikoen"
+            }
+          },
+          "accept": {
+            "title": "Accepter risikoen",
+            "description": "Fundet koster ikke længere point og forsvinder fra Reparationer. Det kommer igen, hvis det bliver mere alvorligt eller handler om noget nyt, for eksempel en bruger eller app mere.",
+            "data": {
+              "note": "Note",
+              "until": "Accepter til og med"
+            },
+            "data_description": {
+              "note": "Hvorfor det er i orden, til dig selv senere.",
+              "until": "Den sidste dag, det er accepteret. Lad feltet være tomt, hvis der ikke er en slutdato."
+            },
+            "submit": "Accepter"
+          }
+        },
+        "error": {
+          "until_past": "Datoen er allerede passeret."
+        },
+        "abort": {
+          "gone": "Fundet er der ikke længere."
+        }
+      }
     },
     "app_elevated": {
       "title": "Apps med udvidet systemadgang",
-      "description": "Disse apps kører med udvidede rettigheder: {apps}. Det kan være legitimt (f.eks. Frigate til hardware), men bliver sådan en app kompromitteret, kan den overtage systemet. Fjern apps, du ikke bruger."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Apps med udvidet systemadgang",
+            "description": "Disse apps kører med udvidede rettigheder: {apps}. Det kan være legitimt (f.eks. Frigate til hardware), men bliver sådan en app kompromitteret, kan den overtage systemet. Fjern apps, du ikke bruger.",
+            "menu_options": {
+              "accept": "Accepter risikoen"
+            }
+          },
+          "accept": {
+            "title": "Accepter risikoen",
+            "description": "Fundet koster ikke længere point og forsvinder fra Reparationer. Det kommer igen, hvis det bliver mere alvorligt eller handler om noget nyt, for eksempel en bruger eller app mere.",
+            "data": {
+              "note": "Note",
+              "until": "Accepter til og med"
+            },
+            "data_description": {
+              "note": "Hvorfor det er i orden, til dig selv senere.",
+              "until": "Den sidste dag, det er accepteret. Lad feltet være tomt, hvis der ikke er en slutdato."
+            },
+            "submit": "Accepter"
+          }
+        },
+        "error": {
+          "until_past": "Datoen er allerede passeret."
+        },
+        "abort": {
+          "gone": "Fundet er der ikke længere."
+        }
+      }
     },
     "app_apparmor_disabled": {
       "title": "Apps uden AppArmor",
-      "description": "AppArmor-isolering er slået fra for: {apps}."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Apps uden AppArmor",
+            "description": "AppArmor-isolering er slået fra for: {apps}.",
+            "menu_options": {
+              "accept": "Accepter risikoen"
+            }
+          },
+          "accept": {
+            "title": "Accepter risikoen",
+            "description": "Fundet koster ikke længere point og forsvinder fra Reparationer. Det kommer igen, hvis det bliver mere alvorligt eller handler om noget nyt, for eksempel en bruger eller app mere.",
+            "data": {
+              "note": "Note",
+              "until": "Accepter til og med"
+            },
+            "data_description": {
+              "note": "Hvorfor det er i orden, til dig selv senere.",
+              "until": "Den sidste dag, det er accepteret. Lad feltet være tomt, hvis der ikke er en slutdato."
+            },
+            "submit": "Accepter"
+          }
+        },
+        "error": {
+          "until_past": "Datoen er allerede passeret."
+        },
+        "abort": {
+          "gone": "Fundet er der ikke længere."
+        }
+      }
     },
     "ssh_password": {
       "title": "SSH tillader login med adgangskode",
-      "description": "Appen {app} tillader SSH-login med adgangskode (åben port: {port}). Adgangskoder kan gættes. Tilføj din offentlige nøgle under authorized_keys, fjern adgangskoden under appens Konfiguration, og luk porten, hvis du ikke bruger SSH fra netværket."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "SSH tillader login med adgangskode",
+            "description": "Appen {app} tillader SSH-login med adgangskode (åben port: {port}). Adgangskoder kan gættes. Tilføj din offentlige nøgle under authorized_keys, fjern adgangskoden under appens Konfiguration, og luk porten, hvis du ikke bruger SSH fra netværket.",
+            "menu_options": {
+              "accept": "Accepter risikoen"
+            }
+          },
+          "accept": {
+            "title": "Accepter risikoen",
+            "description": "Fundet koster ikke længere point og forsvinder fra Reparationer. Det kommer igen, hvis det bliver mere alvorligt eller handler om noget nyt, for eksempel en bruger eller app mere.",
+            "data": {
+              "note": "Note",
+              "until": "Accepter til og med"
+            },
+            "data_description": {
+              "note": "Hvorfor det er i orden, til dig selv senere.",
+              "until": "Den sidste dag, det er accepteret. Lad feltet være tomt, hvis der ikke er en slutdato."
+            },
+            "submit": "Accepter"
+          }
+        },
+        "error": {
+          "until_past": "Datoen er allerede passeret."
+        },
+        "abort": {
+          "gone": "Fundet er der ikke længere."
+        }
+      }
     },
     "ssh_port_open": {
       "title": "SSH-porten er åben",
-      "description": "Appen {app} har SSH åben på port {port}. Login kræver nøgle, og det er godt. Bruger du kun web-terminalen, så fjern portnummeret under appens Netværk-indstillinger."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "SSH-porten er åben",
+            "description": "Appen {app} har SSH åben på port {port}. Login kræver nøgle, og det er godt. Bruger du kun web-terminalen, så fjern portnummeret under appens Netværk-indstillinger.",
+            "menu_options": {
+              "accept": "Accepter risikoen"
+            }
+          },
+          "accept": {
+            "title": "Accepter risikoen",
+            "description": "Fundet koster ikke længere point og forsvinder fra Reparationer. Det kommer igen, hvis det bliver mere alvorligt eller handler om noget nyt, for eksempel en bruger eller app mere.",
+            "data": {
+              "note": "Note",
+              "until": "Accepter til og med"
+            },
+            "data_description": {
+              "note": "Hvorfor det er i orden, til dig selv senere.",
+              "until": "Den sidste dag, det er accepteret. Lad feltet være tomt, hvis der ikke er en slutdato."
+            },
+            "submit": "Accepter"
+          }
+        },
+        "error": {
+          "until_past": "Datoen er allerede passeret."
+        },
+        "abort": {
+          "gone": "Fundet er der ikke længere."
+        }
+      }
     },
     "no_backup": {
       "title": "Ingen backups fundet",
-      "description": "Home Assistant har ingen backups. Opsæt automatiske backups under Indstillinger → System → Sikkerhedskopier."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Ingen backups fundet",
+            "description": "Home Assistant har ingen backups. Opsæt automatiske backups under Indstillinger → System → Sikkerhedskopier.",
+            "menu_options": {
+              "accept": "Accepter risikoen"
+            }
+          },
+          "accept": {
+            "title": "Accepter risikoen",
+            "description": "Fundet koster ikke længere point og forsvinder fra Reparationer. Det kommer igen, hvis det bliver mere alvorligt eller handler om noget nyt, for eksempel en bruger eller app mere.",
+            "data": {
+              "note": "Note",
+              "until": "Accepter til og med"
+            },
+            "data_description": {
+              "note": "Hvorfor det er i orden, til dig selv senere.",
+              "until": "Den sidste dag, det er accepteret. Lad feltet være tomt, hvis der ikke er en slutdato."
+            },
+            "submit": "Accepter"
+          }
+        },
+        "error": {
+          "until_past": "Datoen er allerede passeret."
+        },
+        "abort": {
+          "gone": "Fundet er der ikke længere."
+        }
+      }
     },
     "backup_old": {
       "title": "Seneste backup er gammel",
-      "description": "Den nyeste backup er {days} dage gammel (grænse: {max_days} dage). Tjek at automatiske backups kører under Indstillinger → System → Sikkerhedskopier."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Seneste backup er gammel",
+            "description": "Den nyeste backup er {days} dage gammel (grænse: {max_days} dage). Tjek at automatiske backups kører under Indstillinger → System → Sikkerhedskopier.",
+            "menu_options": {
+              "accept": "Accepter risikoen"
+            }
+          },
+          "accept": {
+            "title": "Accepter risikoen",
+            "description": "Fundet koster ikke længere point og forsvinder fra Reparationer. Det kommer igen, hvis det bliver mere alvorligt eller handler om noget nyt, for eksempel en bruger eller app mere.",
+            "data": {
+              "note": "Note",
+              "until": "Accepter til og med"
+            },
+            "data_description": {
+              "note": "Hvorfor det er i orden, til dig selv senere.",
+              "until": "Den sidste dag, det er accepteret. Lad feltet være tomt, hvis der ikke er en slutdato."
+            },
+            "submit": "Accepter"
+          }
+        },
+        "error": {
+          "until_past": "Datoen er allerede passeret."
+        },
+        "abort": {
+          "gone": "Fundet er der ikke længere."
+        }
+      }
     },
     "backup_unencrypted": {
       "title": "Backups er ikke krypteret",
-      "description": "Automatiske backups laves uden kryptering, så alle med filen kan læse dine adgangskoder og tokens. Slå kryptering til under Indstillinger → System → Sikkerhedskopier, og gem krypteringsnøglen et sikkert sted."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Backups er ikke krypteret",
+            "description": "Automatiske backups laves uden kryptering, så alle med filen kan læse dine adgangskoder og tokens. Slå kryptering til under Indstillinger → System → Sikkerhedskopier, og gem krypteringsnøglen et sikkert sted.",
+            "menu_options": {
+              "accept": "Accepter risikoen"
+            }
+          },
+          "accept": {
+            "title": "Accepter risikoen",
+            "description": "Fundet koster ikke længere point og forsvinder fra Reparationer. Det kommer igen, hvis det bliver mere alvorligt eller handler om noget nyt, for eksempel en bruger eller app mere.",
+            "data": {
+              "note": "Note",
+              "until": "Accepter til og med"
+            },
+            "data_description": {
+              "note": "Hvorfor det er i orden, til dig selv senere.",
+              "until": "Den sidste dag, det er accepteret. Lad feltet være tomt, hvis der ikke er en slutdato."
+            },
+            "submit": "Accepter"
+          }
+        },
+        "error": {
+          "until_past": "Datoen er allerede passeret."
+        },
+        "abort": {
+          "gone": "Fundet er der ikke længere."
+        }
+      }
     },
     "backup_not_offsite": {
       "title": "Backups gemmes kun lokalt",
-      "description": "Alle backups ligger på selve Home Assistant-maskinen. Dør disken, eller bliver maskinen stjålet, er backupperne også væk. Tilføj et eksternt sted (Home Assistant Cloud, Google Drive, en NAS osv.) under Indstillinger → System → Sikkerhedskopier."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Backups gemmes kun lokalt",
+            "description": "Alle backups ligger på selve Home Assistant-maskinen. Dør disken, eller bliver maskinen stjålet, er backupperne også væk. Tilføj et eksternt sted (Home Assistant Cloud, Google Drive, en NAS osv.) under Indstillinger → System → Sikkerhedskopier.",
+            "menu_options": {
+              "accept": "Accepter risikoen"
+            }
+          },
+          "accept": {
+            "title": "Accepter risikoen",
+            "description": "Fundet koster ikke længere point og forsvinder fra Reparationer. Det kommer igen, hvis det bliver mere alvorligt eller handler om noget nyt, for eksempel en bruger eller app mere.",
+            "data": {
+              "note": "Note",
+              "until": "Accepter til og med"
+            },
+            "data_description": {
+              "note": "Hvorfor det er i orden, til dig selv senere.",
+              "until": "Den sidste dag, det er accepteret. Lad feltet være tomt, hvis der ikke er en slutdato."
+            },
+            "submit": "Accepter"
+          }
+        },
+        "error": {
+          "until_past": "Datoen er allerede passeret."
+        },
+        "abort": {
+          "gone": "Fundet er der ikke længere."
+        }
+      }
     },
     "core_vulnerable": {
       "title": "Home Assistant har kendte sårbarheder",
-      "description": "Home Assistant {version} er ramt af: {advisories}. Opdater Home Assistant hurtigst muligt."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Home Assistant har kendte sårbarheder",
+            "description": "Home Assistant {version} er ramt af: {advisories}. Opdater Home Assistant hurtigst muligt.",
+            "menu_options": {
+              "accept": "Accepter risikoen"
+            }
+          },
+          "accept": {
+            "title": "Accepter risikoen",
+            "description": "Fundet koster ikke længere point og forsvinder fra Reparationer. Det kommer igen, hvis det bliver mere alvorligt eller handler om noget nyt, for eksempel en bruger eller app mere.",
+            "data": {
+              "note": "Note",
+              "until": "Accepter til og med"
+            },
+            "data_description": {
+              "note": "Hvorfor det er i orden, til dig selv senere.",
+              "until": "Den sidste dag, det er accepteret. Lad feltet være tomt, hvis der ikke er en slutdato."
+            },
+            "submit": "Accepter"
+          }
+        },
+        "error": {
+          "until_past": "Datoen er allerede passeret."
+        },
+        "abort": {
+          "gone": "Fundet er der ikke længere."
+        }
+      }
     },
     "integration_vulnerable": {
       "title": "Custom integrationer med kendte sårbarheder",
-      "description": "Kendte sårbarheder: {integrations}. Opdater eller fjern integrationerne i Markedspladsen."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Custom integrationer med kendte sårbarheder",
+            "description": "Kendte sårbarheder: {integrations}. Opdater eller fjern integrationerne i Markedspladsen.",
+            "menu_options": {
+              "accept": "Accepter risikoen"
+            }
+          },
+          "accept": {
+            "title": "Accepter risikoen",
+            "description": "Fundet koster ikke længere point og forsvinder fra Reparationer. Det kommer igen, hvis det bliver mere alvorligt eller handler om noget nyt, for eksempel en bruger eller app mere.",
+            "data": {
+              "note": "Note",
+              "until": "Accepter til og med"
+            },
+            "data_description": {
+              "note": "Hvorfor det er i orden, til dig selv senere.",
+              "until": "Den sidste dag, det er accepteret. Lad feltet være tomt, hvis der ikke er en slutdato."
+            },
+            "submit": "Accepter"
+          }
+        },
+        "error": {
+          "until_past": "Datoen er allerede passeret."
+        },
+        "abort": {
+          "gone": "Fundet er der ikke længere."
+        }
+      }
     },
     "integration_archived": {
       "title": "Custom integrationer, der ikke længere vedligeholdes",
-      "description": "Disse repos er arkiveret på GitHub og får ikke sikkerhedsrettelser: {integrations}. Find en erstatning."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Custom integrationer, der ikke længere vedligeholdes",
+            "description": "Disse repos er arkiveret på GitHub og får ikke sikkerhedsrettelser: {integrations}. Find en erstatning.",
+            "menu_options": {
+              "accept": "Accepter risikoen"
+            }
+          },
+          "accept": {
+            "title": "Accepter risikoen",
+            "description": "Fundet koster ikke længere point og forsvinder fra Reparationer. Det kommer igen, hvis det bliver mere alvorligt eller handler om noget nyt, for eksempel en bruger eller app mere.",
+            "data": {
+              "note": "Note",
+              "until": "Accepter til og med"
+            },
+            "data_description": {
+              "note": "Hvorfor det er i orden, til dig selv senere.",
+              "until": "Den sidste dag, det er accepteret. Lad feltet være tomt, hvis der ikke er en slutdato."
+            },
+            "submit": "Accepter"
+          }
+        },
+        "error": {
+          "until_past": "Datoen er allerede passeret."
+        },
+        "abort": {
+          "gone": "Fundet er der ikke længere."
+        }
+      }
     },
     "integration_unmaintained": {
       "title": "Custom integrationer, der ikke er opdateret længe",
-      "description": "Ikke opdateret i over {days} dage: {integrations}. Overvej om du stadig har brug for dem."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Custom integrationer, der ikke er opdateret længe",
+            "description": "Ikke opdateret i over {days} dage: {integrations}. Overvej om du stadig har brug for dem.",
+            "menu_options": {
+              "accept": "Accepter risikoen"
+            }
+          },
+          "accept": {
+            "title": "Accepter risikoen",
+            "description": "Fundet koster ikke længere point og forsvinder fra Reparationer. Det kommer igen, hvis det bliver mere alvorligt eller handler om noget nyt, for eksempel en bruger eller app mere.",
+            "data": {
+              "note": "Note",
+              "until": "Accepter til og med"
+            },
+            "data_description": {
+              "note": "Hvorfor det er i orden, til dig selv senere.",
+              "until": "Den sidste dag, det er accepteret. Lad feltet være tomt, hvis der ikke er en slutdato."
+            },
+            "submit": "Accepter"
+          }
+        },
+        "error": {
+          "until_past": "Datoen er allerede passeret."
+        },
+        "abort": {
+          "gone": "Fundet er der ikke længere."
+        }
+      }
     },
     "trusted_proxies_broad": {
       "title": "trusted_proxies er alt for bred",
-      "description": "trusted_proxies indeholder {networks}. Så kan alle på internettet forfalske deres IP-adresse og omgå IP-blokeringen. Begræns trusted_proxies under http: i configuration.yaml til din proxys egen adresse (f.eks. 172.30.33.0/24 for Cloudflared-appen)."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "trusted_proxies er alt for bred",
+            "description": "trusted_proxies indeholder {networks}. Så kan alle på internettet forfalske deres IP-adresse og omgå IP-blokeringen. Begræns trusted_proxies under http: i configuration.yaml til din proxys egen adresse (f.eks. 172.30.33.0/24 for Cloudflared-appen).",
+            "menu_options": {
+              "accept": "Accepter risikoen"
+            }
+          },
+          "accept": {
+            "title": "Accepter risikoen",
+            "description": "Fundet koster ikke længere point og forsvinder fra Reparationer. Det kommer igen, hvis det bliver mere alvorligt eller handler om noget nyt, for eksempel en bruger eller app mere.",
+            "data": {
+              "note": "Note",
+              "until": "Accepter til og med"
+            },
+            "data_description": {
+              "note": "Hvorfor det er i orden, til dig selv senere.",
+              "until": "Den sidste dag, det er accepteret. Lad feltet være tomt, hvis der ikke er en slutdato."
+            },
+            "submit": "Accepter"
+          }
+        },
+        "error": {
+          "until_past": "Datoen er allerede passeret."
+        },
+        "abort": {
+          "gone": "Fundet er der ikke længere."
+        }
+      }
     },
     "public_webhooks": {
       "title": "Webhooks der kan nås fra internettet",
-      "description": "Disse automationer har webhook-triggere med local_only: false: {automations}. Alle, der kender eller gætter webhook-ID'et, kan køre dem. Brug et langt tilfældigt webhook-ID, eller sæt local_only: true."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Webhooks der kan nås fra internettet",
+            "description": "Disse automationer har webhook-triggere med local_only: false: {automations}. Alle, der kender eller gætter webhook-ID'et, kan køre dem. Brug et langt tilfældigt webhook-ID, eller sæt local_only: true.",
+            "menu_options": {
+              "accept": "Accepter risikoen"
+            }
+          },
+          "accept": {
+            "title": "Accepter risikoen",
+            "description": "Fundet koster ikke længere point og forsvinder fra Reparationer. Det kommer igen, hvis det bliver mere alvorligt eller handler om noget nyt, for eksempel en bruger eller app mere.",
+            "data": {
+              "note": "Note",
+              "until": "Accepter til og med"
+            },
+            "data_description": {
+              "note": "Hvorfor det er i orden, til dig selv senere.",
+              "until": "Den sidste dag, det er accepteret. Lad feltet være tomt, hvis der ikke er en slutdato."
+            },
+            "submit": "Accepter"
+          }
+        },
+        "error": {
+          "until_past": "Datoen er allerede passeret."
+        },
+        "abort": {
+          "gone": "Fundet er der ikke længere."
+        }
+      }
+    },
+    "integration_webhooks": {
+      "title": "Integrationer med en offentlig webhook",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Integrationer med en offentlig webhook",
+            "description": "Disse integrationer kan kaldes fra internettet uden login i Home Assistant: {integrations}. Det er ofte nødvendigt, for eksempel for at modtage opdateringer fra en skytjeneste, og mange tjekker selv afsenderen. Fjern dem, du ikke bruger, og accepter risikoen for resten.",
+            "menu_options": {
+              "accept": "Accepter risikoen"
+            }
+          },
+          "accept": {
+            "title": "Accepter risikoen",
+            "description": "Fundet koster ikke længere point og forsvinder fra Reparationer. Det kommer igen, hvis det bliver mere alvorligt eller handler om noget nyt, for eksempel en bruger eller app mere.",
+            "data": {
+              "note": "Note",
+              "until": "Accepter til og med"
+            },
+            "data_description": {
+              "note": "Hvorfor det er i orden, til dig selv senere.",
+              "until": "Den sidste dag, det er accepteret. Lad feltet være tomt, hvis der ikke er en slutdato."
+            },
+            "submit": "Accepter"
+          }
+        },
+        "error": {
+          "until_past": "Datoen er allerede passeret."
+        },
+        "abort": {
+          "gone": "Fundet er der ikke længere."
+        }
+      }
     },
     "exposed_secure_entities": {
       "title": "Låse eller alarmer delt med stemmeassistenter",
-      "description": "Disse sikkerhedsenheder er delt med stemmeassistenter: {entities}. Alle, der kan tale til assistenten, kan låse op eller slå alarmen fra. Fjern dem under Indstillinger → Stemmeassistenter → Eksponer, eller kræv en PIN-kode."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Låse eller alarmer delt med stemmeassistenter",
+            "description": "Disse sikkerhedsenheder er delt med stemmeassistenter: {entities}. Alle, der kan tale til assistenten, kan låse op eller slå alarmen fra. Fjern dem under Indstillinger → Stemmeassistenter → Eksponer, eller kræv en PIN-kode.",
+            "menu_options": {
+              "accept": "Accepter risikoen"
+            }
+          },
+          "accept": {
+            "title": "Accepter risikoen",
+            "description": "Fundet koster ikke længere point og forsvinder fra Reparationer. Det kommer igen, hvis det bliver mere alvorligt eller handler om noget nyt, for eksempel en bruger eller app mere.",
+            "data": {
+              "note": "Note",
+              "until": "Accepter til og med"
+            },
+            "data_description": {
+              "note": "Hvorfor det er i orden, til dig selv senere.",
+              "until": "Den sidste dag, det er accepteret. Lad feltet være tomt, hvis der ikke er en slutdato."
+            },
+            "submit": "Accepter"
+          }
+        },
+        "error": {
+          "until_past": "Datoen er allerede passeret."
+        },
+        "abort": {
+          "gone": "Fundet er der ikke længere."
+        }
+      }
     },
     "stale_devices": {
       "title": "Companion app-enheder, der ikke har været aktive længe",
-      "description": "Ikke aktive i over {days} dage: {devices}. En gammel eller mistet telefon kan stadig have adgang. Fjern enheden under Indstillinger → Enheder og tjenester → Mobile App."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Companion app-enheder, der ikke har været aktive længe",
+            "description": "Ikke aktive i over {days} dage: {devices}. En gammel eller mistet telefon kan stadig have adgang. Fjern enheden under Indstillinger → Enheder og tjenester → Mobile App.",
+            "menu_options": {
+              "accept": "Accepter risikoen"
+            }
+          },
+          "accept": {
+            "title": "Accepter risikoen",
+            "description": "Fundet koster ikke længere point og forsvinder fra Reparationer. Det kommer igen, hvis det bliver mere alvorligt eller handler om noget nyt, for eksempel en bruger eller app mere.",
+            "data": {
+              "note": "Note",
+              "until": "Accepter til og med"
+            },
+            "data_description": {
+              "note": "Hvorfor det er i orden, til dig selv senere.",
+              "until": "Den sidste dag, det er accepteret. Lad feltet være tomt, hvis der ikke er en slutdato."
+            },
+            "submit": "Accepter"
+          }
+        },
+        "error": {
+          "until_past": "Datoen er allerede passeret."
+        },
+        "abort": {
+          "gone": "Fundet er der ikke længere."
+        }
+      }
     },
     "plaintext_secrets": {
       "title": "Adgangskoder skrevet direkte i YAML",
-      "description": "{count} adgangskoder/tokens står direkte i YAML-filer i stedet for i secrets.yaml: {locations}. Flyt dem til secrets.yaml og brug !secret, så de ikke ender i delinger eller kopier af konfigurationen."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Adgangskoder skrevet direkte i YAML",
+            "description": "{count} adgangskoder/tokens står direkte i YAML-filer i stedet for i secrets.yaml: {locations}. Flyt dem til secrets.yaml og brug !secret, så de ikke ender i delinger eller kopier af konfigurationen.",
+            "menu_options": {
+              "accept": "Accepter risikoen"
+            }
+          },
+          "accept": {
+            "title": "Accepter risikoen",
+            "description": "Fundet koster ikke længere point og forsvinder fra Reparationer. Det kommer igen, hvis det bliver mere alvorligt eller handler om noget nyt, for eksempel en bruger eller app mere.",
+            "data": {
+              "note": "Note",
+              "until": "Accepter til og med"
+            },
+            "data_description": {
+              "note": "Hvorfor det er i orden, til dig selv senere.",
+              "until": "Den sidste dag, det er accepteret. Lad feltet være tomt, hvis der ikke er en slutdato."
+            },
+            "submit": "Accepter"
+          }
+        },
+        "error": {
+          "until_past": "Datoen er allerede passeret."
+        },
+        "abort": {
+          "gone": "Fundet er der ikke længere."
+        }
+      }
     },
     "inactive_users": {
       "title": "Brugere, der ikke har logget ind længe",
-      "description": "Ikke brugt i over {days} dage: {users}. Deaktiver eller slet konti, der ikke bruges længere, under Indstillinger → Personer → Brugere."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Brugere, der ikke har logget ind længe",
+            "description": "Ikke brugt i over {days} dage: {users}. Deaktiver eller slet konti, der ikke bruges længere, under Indstillinger → Personer → Brugere.",
+            "menu_options": {
+              "accept": "Accepter risikoen"
+            }
+          },
+          "accept": {
+            "title": "Accepter risikoen",
+            "description": "Fundet koster ikke længere point og forsvinder fra Reparationer. Det kommer igen, hvis det bliver mere alvorligt eller handler om noget nyt, for eksempel en bruger eller app mere.",
+            "data": {
+              "note": "Note",
+              "until": "Accepter til og med"
+            },
+            "data_description": {
+              "note": "Hvorfor det er i orden, til dig selv senere.",
+              "until": "Den sidste dag, det er accepteret. Lad feltet være tomt, hvis der ikke er en slutdato."
+            },
+            "submit": "Accepter"
+          }
+        },
+        "error": {
+          "until_past": "Datoen er allerede passeret."
+        },
+        "abort": {
+          "gone": "Fundet er der ikke længere."
+        }
+      }
     },
     "ssl_invalid": {
       "title": "SSL-certifikatet er ugyldigt",
-      "description": "Certifikatet for {host} kunne ikke verificeres: {error}. Browsere og Companion-appen kan nægte at forbinde, og forbindelsen kan blive opsnappet."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "SSL-certifikatet er ugyldigt",
+            "description": "Certifikatet for {host} kunne ikke verificeres: {error}. Browsere og Companion-appen kan nægte at forbinde, og forbindelsen kan blive opsnappet.",
+            "menu_options": {
+              "accept": "Accepter risikoen"
+            }
+          },
+          "accept": {
+            "title": "Accepter risikoen",
+            "description": "Fundet koster ikke længere point og forsvinder fra Reparationer. Det kommer igen, hvis det bliver mere alvorligt eller handler om noget nyt, for eksempel en bruger eller app mere.",
+            "data": {
+              "note": "Note",
+              "until": "Accepter til og med"
+            },
+            "data_description": {
+              "note": "Hvorfor det er i orden, til dig selv senere.",
+              "until": "Den sidste dag, det er accepteret. Lad feltet være tomt, hvis der ikke er en slutdato."
+            },
+            "submit": "Accepter"
+          }
+        },
+        "error": {
+          "until_past": "Datoen er allerede passeret."
+        },
+        "abort": {
+          "gone": "Fundet er der ikke længere."
+        }
+      }
     },
     "ssl_expired": {
       "title": "SSL-certifikatet er udløbet",
-      "description": "Certifikatet for {host} er udløbet. Forny det nu."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "SSL-certifikatet er udløbet",
+            "description": "Certifikatet for {host} er udløbet. Forny det nu.",
+            "menu_options": {
+              "accept": "Accepter risikoen"
+            }
+          },
+          "accept": {
+            "title": "Accepter risikoen",
+            "description": "Fundet koster ikke længere point og forsvinder fra Reparationer. Det kommer igen, hvis det bliver mere alvorligt eller handler om noget nyt, for eksempel en bruger eller app mere.",
+            "data": {
+              "note": "Note",
+              "until": "Accepter til og med"
+            },
+            "data_description": {
+              "note": "Hvorfor det er i orden, til dig selv senere.",
+              "until": "Den sidste dag, det er accepteret. Lad feltet være tomt, hvis der ikke er en slutdato."
+            },
+            "submit": "Accepter"
+          }
+        },
+        "error": {
+          "until_past": "Datoen er allerede passeret."
+        },
+        "abort": {
+          "gone": "Fundet er der ikke længere."
+        }
+      }
     },
     "ssl_expiring": {
       "title": "SSL-certifikatet udløber snart",
-      "description": "Certifikatet for {host} udløber om {days} dage. Tjek at automatisk fornyelse virker."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "SSL-certifikatet udløber snart",
+            "description": "Certifikatet for {host} udløber om {days} dage. Tjek at automatisk fornyelse virker.",
+            "menu_options": {
+              "accept": "Accepter risikoen"
+            }
+          },
+          "accept": {
+            "title": "Accepter risikoen",
+            "description": "Fundet koster ikke længere point og forsvinder fra Reparationer. Det kommer igen, hvis det bliver mere alvorligt eller handler om noget nyt, for eksempel en bruger eller app mere.",
+            "data": {
+              "note": "Note",
+              "until": "Accepter til og med"
+            },
+            "data_description": {
+              "note": "Hvorfor det er i orden, til dig selv senere.",
+              "until": "Den sidste dag, det er accepteret. Lad feltet være tomt, hvis der ikke er en slutdato."
+            },
+            "submit": "Accepter"
+          }
+        },
+        "error": {
+          "until_past": "Datoen er allerede passeret."
+        },
+        "abort": {
+          "gone": "Fundet er der ikke længere."
+        }
+      }
     }
   },
   "services": {

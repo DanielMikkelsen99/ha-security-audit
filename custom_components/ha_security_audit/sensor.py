@@ -39,6 +39,7 @@ SENSORS: tuple[AuditSensorDescription, ...] = (
         value_fn=lambda r: r.score if r.complete else None,
         attrs_fn=lambda r: {
             "not_checked": sorted(r.unchecked),
+            "accepted": [f.title or f.key for f in r.accepted],
             "findings": [f.title or f.key for f in r.findings],
             "external_access": r.stats.get("external_access"),
             "ip_ban_enabled": r.stats.get("ip_ban_enabled"),

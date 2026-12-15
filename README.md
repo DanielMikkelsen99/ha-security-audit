@@ -35,6 +35,7 @@ A custom integration that continuously audits your Home Assistant instance for c
 | Custom integrations not updated for a year | Low |
 | `trusted_proxies` containing `0.0.0.0/0` or huge public ranges | High |
 | Webhook triggers with `local_only: false` | Medium |
+| Integrations with a webhook open to the internet (the Companion app is left out; the webhook id is never shown) | Low |
 | Locks, alarms and garage doors exposed to Assist / Alexa / Google | Medium |
 | Passwords/tokens written directly in YAML instead of `!secret` | Medium |
 | Companion app devices inactive for 30 days | Low |
@@ -68,6 +69,19 @@ Requirements and safety:
 The services `ha_security_audit.block_ip` and `ha_security_audit.unblock_ip` do the same from automations or Developer tools.
 
 Events: `ha_security_audit_ip_threshold` (threshold reached) and `ha_security_audit_ip_blocked`.
+
+## New findings
+
+When an audit finds something that was not there at the last one, you get a notification with the finding and the change in the score; tapping it opens Repairs. A finding also counts as new when it gets more serious or names something new, such as one more user or app. This works across restarts. The first audit only records what is already there, and updates and failed logins are left out (Home Assistant and the alert above cover those). The event `ha_security_audit_new_findings` is fired with `old_score`, `score` and `findings`. Turn the notification off under **Configure → Settings**.
+
+## Accepting a risk
+
+Some findings are a deliberate choice. Open the finding under *Settings → Repairs* and pick **Accept the risk**, or use **Configure → Accept a risk**. You can add a note and a last day.
+
+- An accepted risk costs no points and leaves Repairs. It stays listed in the score's `accepted` attribute and, with your note, in the `details` of its binary sensor.
+- It covers what you saw, not the whole kind of finding: accept one webhook, and a second one is still reported. If the finding gets more serious, it also comes back.
+- After the last day it counts again, and you are notified.
+- Change your mind under **Configure → Take back an accepted risk**.
 
 ## New login alerts
 
