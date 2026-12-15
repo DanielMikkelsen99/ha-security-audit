@@ -36,8 +36,9 @@ SENSORS: tuple[AuditSensorDescription, ...] = (
         translation_key="security_score",
         native_unit_of_measurement=PERCENTAGE,
         state_class=SensorStateClass.MEASUREMENT,
-        value_fn=lambda r: r.score,
+        value_fn=lambda r: r.score if r.complete else None,
         attrs_fn=lambda r: {
+            "not_checked": sorted(r.unchecked),
             "findings": [f.title or f.key for f in r.findings],
             "external_access": r.stats.get("external_access"),
             "ip_ban_enabled": r.stats.get("ip_ban_enabled"),
@@ -48,7 +49,7 @@ SENSORS: tuple[AuditSensorDescription, ...] = (
         key="findings",
         translation_key="findings",
         state_class=SensorStateClass.MEASUREMENT,
-        value_fn=lambda r: len(r.findings),
+        value_fn=lambda r: len(r.findings) if r.complete else None,
         attrs_fn=lambda r: {
             severity: [f.title or f.key for f in r.findings if f.severity == severity]
             for severity in ("critical", "high", "medium", "low")
@@ -111,7 +112,7 @@ SENSORS: tuple[AuditSensorDescription, ...] = (
         translation_key="last_audit",
         device_class=SensorDeviceClass.TIMESTAMP,
         entity_category=EntityCategory.DIAGNOSTIC,
-        value_fn=lambda r: r.checked_at,
+        value_fn=lambda r: r.checked_at if r.complete else None,
     ),
 )
 

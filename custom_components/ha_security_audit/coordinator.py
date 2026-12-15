@@ -10,6 +10,7 @@ import re
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.helpers import issue_registry as ir
+from homeassistant.helpers.storage import Store
 from homeassistant.helpers.translation import async_get_translations
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
@@ -22,6 +23,7 @@ from .const import (
     ACTION_BLOCK_PREFIX,
     ACTION_IGNORE_PREFIX,
     BAN_LOGGER,
+    CHECK_FINDINGS,
     CONF_CREATE_REPAIRS,
     CONF_FAILED_LOGIN_THRESHOLD,
     CONF_IP_THRESHOLD,
@@ -50,8 +52,10 @@ from .const import (
     LOGGER,
     MOBILE_APP_ACTION_EVENT,
     REPAIR_SEVERITIES,
+    RETRY_MINUTES,
     SEVERITY_CRITICAL,
     SEVERITY_HIGH,
+    UNCHECKED_FAILED,
 )
 
 type SecurityAuditConfigEntry = ConfigEntry[SecurityAuditCoordinator]
@@ -98,6 +102,11 @@ _TEXTS = {
 }
 
 
+def github_store(hass: HomeAssistant, entry_id: str) -> Store[dict]:
+    """Where GitHub's answers are kept between restarts."""
+    return Store(hass, 1, f"{DOMAIN}.{entry_id}.github")
+
+
 class _FailedLoginHandler(logging.Handler):
     """Logging handler that picks up failed login warnings from HA's ban module."""
 
@@ -126,7 +135,8 @@ class SecurityAuditCoordinator(DataUpdateCoordinator[AuditResult]):
 
     config_entry: SecurityAuditConfigEntry
 
-    def __init__(self, hass: HomeAssistant, entry: SecurityAuditConfigEntry) -> None:
+    def __init__(self, hass: HomeAssistant, entry: SecurityAuditConfigEntry, version: str) -> None:
+        self.version = version
         hours = entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL)
         super().__init__(
             hass,
@@ -140,7 +150,10 @@ class SecurityAuditCoordinator(DataUpdateCoordinator[AuditResult]):
         self._alerted: dict[str, datetime] = {}
         self._handler: _FailedLoginHandler | None = None
         self._active_issues: set[str] = set()
-        self._github = GitHubCache()
+        self._normal_interval = timedelta(hours=hours)
+        # Set once Home Assistant has started; until then the slow checks wait.
+        self.started = False
+        self._github = GitHubCache(github_store(hass, entry.entry_id))
         self._login_monitor = LoginMonitor(
             hass, entry.entry_id, self._async_new_login, self._login_settings
         )
@@ -367,10 +380,19 @@ class SecurityAuditCoordinator(DataUpdateCoordinator[AuditResult]):
                 ),
                 github_cache=self._github,
                 online_checks=options.get(CONF_ONLINE_CHECKS, DEFAULT_ONLINE_CHECKS),
+                startup=not self.started,
             )
         except Exception as err:
             raise UpdateFailed(f"Security audit failed: {err}") from err
 
+        # GitHub did not answer (offline or rate limited): try again sooner.
+        failed = any(
+            result.unchecked.get(check) == UNCHECKED_FAILED
+            for check in ("vulnerabilities", "unmaintained_integrations")
+        )
+        self.update_interval = (
+            min(self._normal_interval, timedelta(minutes=RETRY_MINUTES)) if failed else self._normal_interval
+        )
         await self._async_localize(result)
         self._sync_repairs(result)
         return result
@@ -414,9 +436,16 @@ class SecurityAuditCoordinator(DataUpdateCoordinator[AuditResult]):
                 translation_placeholders=finding.placeholders,
             )
 
-        for key in self._active_issues - wanted.keys():
+        # A check that failed this time says nothing: keep what it found last time.
+        undecided = {
+            key
+            for check, reason in result.unchecked.items()
+            if reason == UNCHECKED_FAILED
+            for key in CHECK_FINDINGS[check]
+        } & self._active_issues
+        for key in self._active_issues - wanted.keys() - undecided:
             ir.async_delete_issue(self.hass, DOMAIN, key)
-        self._active_issues = set(wanted)
+        self._active_issues = set(wanted) | undecided
 
     @callback
     def clear_repairs(self) -> None:

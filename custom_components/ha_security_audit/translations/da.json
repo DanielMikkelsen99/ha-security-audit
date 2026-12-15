@@ -57,6 +57,9 @@
           },
           "raw_findings": {
             "name": "Rå fund"
+          },
+          "not_checked": {
+            "name": "Ikke tjekket"
           }
         }
       },

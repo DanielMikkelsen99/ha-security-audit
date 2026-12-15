@@ -79,7 +79,11 @@ Optionally (**Configure → Also notify about logins from new networks**) you ca
 
 ## Online checks
 
-Known vulnerabilities and maintenance status are looked up on GitHub (Home Assistant's own security advisories and each custom integration's repository). Responses are cached for 24 hours to stay within GitHub's rate limit. The external URL's TLS certificate is checked too. Turn this off under **Configure → Online checks** if you want the integration to be fully offline.
+Known vulnerabilities and maintenance status are looked up on GitHub (Home Assistant's own security advisories and each custom integration's repository). Responses are cached for 24 hours, also across restarts, to stay within GitHub's rate limit. If GitHub does not answer, an answer up to 7 days old is used. The external URL's TLS certificate is checked too. Turn this off under **Configure → Online checks** if you want the integration to be fully offline.
+
+A check that could not be completed shows **Unknown**, never "OK". The `details` attribute says why, the score's `not_checked` attribute lists those checks, and GitHub is asked again after 30 minutes.
+
+During startup only quick, local checks run. The full audit starts in the background once Home Assistant is up; until then the score and the remaining checks show **Unknown**.
 
 Secret values are never read into sensors or Repairs: the YAML scan only reports file, line and key name.
 

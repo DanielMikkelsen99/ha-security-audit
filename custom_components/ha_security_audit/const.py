@@ -80,6 +80,9 @@ SEVERITY_ORDER = [SEVERITY_CRITICAL, SEVERITY_HIGH, SEVERITY_MEDIUM, SEVERITY_LO
 LOCAL_TEXTS: dict[str, dict[str, str]] = {
     "en": {
         "ok": "No problems found.",
+        "pending": "Not checked yet. The check runs once Home Assistant has started.",
+        "failed": "Not checked: the check could not be completed. It is tried again automatically.",
+        "offline": "Not checked: online checks are turned off under Configure.",
         "critical": "Critical",
         "high": "High",
         "medium": "Medium",
@@ -87,6 +90,9 @@ LOCAL_TEXTS: dict[str, dict[str, str]] = {
     },
     "da": {
         "ok": "Ingen problemer fundet.",
+        "pending": "Ikke tjekket endnu. Tjekket køres, når Home Assistant er startet.",
+        "failed": "Ikke tjekket: tjekket kunne ikke gennemføres. Det prøves automatisk igen.",
+        "offline": "Ikke tjekket: online-tjek er slået fra under Konfigurer.",
         "critical": "Kritisk",
         "high": "Høj",
         "medium": "Middel",
@@ -106,6 +112,38 @@ STALE_DEVICE_DAYS = 30
 UNMAINTAINED_DAYS = 365
 SSL_WARN_DAYS = 14
 GITHUB_CACHE_HOURS = 24
+# When GitHub does not answer, an older answer still counts for this long.
+GITHUB_MAX_STALE_DAYS = 7
+# When GitHub did not answer, try again sooner than the normal interval.
+RETRY_MINUTES = 30
+
+# Why a check has no answer (see AuditResult.unchecked).
+UNCHECKED_PENDING = "pending"
+UNCHECKED_FAILED = "failed"
+UNCHECKED_OFFLINE = "offline"
+
+# Findings behind each binary sensor (the problem flags).
+CHECK_FINDINGS: dict[str, tuple[str, ...]] = {
+    "mfa_missing": ("admin_without_mfa", "user_without_mfa"),
+    "insecure_auth_provider": ("legacy_api_password", "trusted_networks_bypass", "trusted_networks"),
+    "external_without_https": ("external_without_https",),
+    "ip_ban_disabled": ("ip_ban_disabled",),
+    "stale_tokens": ("stale_tokens",),
+    "failed_logins": ("failed_logins",),
+    "updates_pending": ("core_update_pending", "updates_pending"),
+    "apps_insecure": ("app_protection_disabled", "app_elevated", "app_apparmor_disabled"),
+    "ssh_insecure": ("ssh_password", "ssh_port_open"),
+    "backup_problem": ("no_backup", "backup_old", "backup_unencrypted", "backup_not_offsite"),
+    "vulnerabilities": ("core_vulnerable", "integration_vulnerable"),
+    "unmaintained_integrations": ("integration_archived", "integration_unmaintained"),
+    "proxy_misconfigured": ("trusted_proxies_broad",),
+    "public_webhooks": ("public_webhooks",),
+    "exposed_secure_entities": ("exposed_secure_entities",),
+    "stale_devices": ("stale_devices",),
+    "plaintext_secrets": ("plaintext_secrets",),
+    "inactive_users": ("inactive_users",),
+    "ssl_certificate": ("ssl_invalid", "ssl_expired", "ssl_expiring"),
+}
 
 SECURE_DOMAINS = {"lock", "alarm_control_panel", "cover"}
 SECURE_COVER_CLASSES = {"garage", "gate", "door"}

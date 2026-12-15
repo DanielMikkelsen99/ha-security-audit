@@ -57,6 +57,9 @@
           },
           "raw_findings": {
             "name": "Raw findings"
+          },
+          "not_checked": {
+            "name": "Not checked"
           }
         }
       },

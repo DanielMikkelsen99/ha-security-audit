@@ -9,14 +9,15 @@ except ImportError:  # older Home Assistant
 
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import Platform
-from homeassistant.core import HomeAssistant, ServiceCall
+from homeassistant.core import HomeAssistant, ServiceCall, callback
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.start import async_at_started
 from homeassistant.helpers.typing import ConfigType
+from homeassistant.loader import async_get_integration
 
 from .blocking import async_block_ip, async_unblock_ip
 from .const import ATTR_IP, DOMAIN, EVENT_IP_BLOCKED, SERVICE_BLOCK_IP, SERVICE_UNBLOCK_IP
-from .coordinator import SecurityAuditConfigEntry, SecurityAuditCoordinator
+from .coordinator import SecurityAuditConfigEntry, SecurityAuditCoordinator, github_store
 
 PLATFORMS = [Platform.BINARY_SENSOR, Platform.BUTTON, Platform.SENSOR]
 
@@ -50,7 +51,8 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 
 async def async_setup_entry(hass: HomeAssistant, entry: SecurityAuditConfigEntry) -> bool:
     """Set up Security Audit from a config entry."""
-    coordinator = SecurityAuditCoordinator(hass, entry)
+    integration = await async_get_integration(hass, DOMAIN)
+    coordinator = SecurityAuditCoordinator(hass, entry, str(integration.version))
     entry.runtime_data = coordinator
     coordinator.start_monitoring()
     entry.async_on_unload(coordinator.stop_monitoring)
@@ -59,14 +61,17 @@ async def async_setup_entry(hass: HomeAssistant, entry: SecurityAuditConfigEntry
     await coordinator.async_config_entry_first_refresh()
     await coordinator.async_start_login_monitor()
 
-    # Some checks depend on other integrations' entities, which may not be
-    # loaded during startup. Re-run the audit once Home Assistant has started.
-    async def _async_rerun(_hass: HomeAssistant) -> None:
-        await coordinator.async_request_refresh()
-
-    entry.async_on_unload(async_at_started(hass, _async_rerun))
-
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+
+    # The first audit only runs the quick, local checks. The full audit (network,
+    # Supervisor, backups, other integrations' entities) runs in the background
+    # once Home Assistant has started, so it never delays startup.
+    @callback
+    def _run_full_audit(_hass: HomeAssistant) -> None:
+        coordinator.started = True
+        entry.async_create_background_task(hass, coordinator.async_refresh(), f"{DOMAIN} full audit")
+
+    entry.async_on_unload(async_at_started(hass, _run_full_audit))
     entry.async_on_unload(entry.add_update_listener(_async_update_listener))
     return True
 
@@ -74,6 +79,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: SecurityAuditConfigEntry
 async def async_unload_entry(hass: HomeAssistant, entry: SecurityAuditConfigEntry) -> bool:
     """Unload a config entry."""
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: SecurityAuditConfigEntry) -> None:
+    """Delete the stored GitHub answers when the integration is removed."""
+    await github_store(hass, entry.entry_id).async_remove()
 
 
 async def _async_update_listener(
