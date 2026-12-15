@@ -113,11 +113,13 @@ def check_integration_webhooks(hass: HomeAssistant, findings: list, make: Any) -
     Only names are reported, never the webhook id: whoever knows the id can call it.
     """
     public: dict[str, None] = {}  # keeps the order, drops duplicates
-    for webhook in _registered_webhooks(hass):
+    for webhook_id, webhook in (hass.data.get("webhook") or {}).items():
         if webhook.local_only or webhook.domain == "automation" or webhook.domain in EXPECTED_WEBHOOKS:
             continue
-        # Commas separate the items in a finding.
-        name = str(webhook.name or webhook.domain).replace(",", " ")
+        name = str(webhook.name or webhook.domain)
+        if webhook_id in name:  # some integrations (ONVIF) use the id as the name
+            name = webhook.domain
+        name = name.replace(",", " ")  # commas separate the items in a finding
         public[name if name == webhook.domain else f"{name} ({webhook.domain})"] = None
     if public:
         findings.append(

@@ -122,6 +122,14 @@ def test_integration_webhooks():
     assert "secret" not in str(findings)
 
 
+def test_webhook_id_used_as_name_is_not_shown():
+    hass = FakeHass()
+    hass.data["webhook"] = {"onvif08f9": hook("onvif", "onvif08f9"), "abc123": hook("x", "X abc123")}
+    findings = []
+    checks_config.check_integration_webhooks(hass, findings, make)
+    assert findings[0].placeholders == {"integrations": "onvif, x"}
+
+
 def test_no_webhooks():
     findings = []
     checks_config.check_integration_webhooks(FakeHass(), findings, make)
