@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from datetime import datetime, timedelta
 import re
 import socket
@@ -19,12 +20,14 @@ from homeassistant.util import dt as dt_util
 
 from .const import (
     GITHUB_CACHE_HOURS,
+    GITHUB_MAX_STALE_DAYS,
     LOGGER,
     SEVERITY_CRITICAL,
     SEVERITY_HIGH,
     SEVERITY_LOW,
     SEVERITY_MEDIUM,
     SSL_WARN_DAYS,
+    UNCHECKED_FAILED,
     UNMAINTAINED_DAYS,
 )
 
@@ -89,32 +92,96 @@ def _repo_from_manifest(manifest: dict[str, Any]) -> str | None:
     return None
 
 
-class GitHubCache:
-    """Caches GitHub responses so the audit stays well below the API rate limit."""
+class NotAvailable(Exception):
+    """GitHub gave no answer and there is no recent one to fall back on."""
 
-    def __init__(self) -> None:
-        self._data: dict[str, tuple[datetime, Any]] = {}
+
+def _slim(data: Any) -> Any:
+    """Keep only the fields the checks use, so the stored cache stays small."""
+    if isinstance(data, list):
+        return [
+            {
+                "cve_id": item.get("cve_id"),
+                "ghsa_id": item.get("ghsa_id"),
+                "withdrawn_at": item.get("withdrawn_at"),
+                "vulnerabilities": [
+                    {"vulnerable_version_range": vuln.get("vulnerable_version_range")}
+                    for vuln in item.get("vulnerabilities") or []
+                ],
+            }
+            for item in data
+            if isinstance(item, dict)
+        ]
+    if isinstance(data, dict):
+        return {"archived": data.get("archived"), "pushed_at": data.get("pushed_at")}
+    return None
+
+
+class GitHubCache:
+    """Caches GitHub's answers, also across restarts, to stay well below the API rate limit."""
+
+    def __init__(self, store: Any = None) -> None:
+        self._store = store
+        self._loaded = store is None
+        self._data: dict[str, dict[str, Any]] = {}  # path -> {"at": timestamp, "data": answer}
+        self._failures = 0
+        self._limited_until = 0.0
+
+    async def async_begin(self) -> None:
+        """Call at the start of every audit."""
+        self._failures = 0
+        if self._loaded:
+            return
+        self._loaded = True
+        try:
+            self._data = await self._store.async_load() or {}
+        except Exception as err:  # noqa: BLE001 - a broken cache is only a slower audit
+            LOGGER.debug("Could not read the GitHub cache: %s", err)
+
+    def _age(self, path: str) -> float | None:
+        entry = self._data.get(path)
+        return dt_util.utcnow().timestamp() - entry["at"] if entry else None
 
     async def get(self, hass: HomeAssistant, path: str) -> Any:
-        now = dt_util.utcnow()
-        cached = self._data.get(path)
-        if cached and now - cached[0] < timedelta(hours=GITHUB_CACHE_HOURS):
-            return cached[1]
+        """Return GitHub's answer (None = no such page). Raises NotAvailable without a usable one."""
+        age = self._age(path)
+        if age is not None and age < GITHUB_CACHE_HOURS * 3600:
+            return self._data[path]["data"]
+        # After two failures in a row or a rate limit, do not wait for every other request too.
+        if self._failures < 2 and dt_util.utcnow().timestamp() >= self._limited_until:
+            if await self._fetch(hass, path):
+                return self._data[path]["data"]
+        if age is not None and age < GITHUB_MAX_STALE_DAYS * 86400:
+            return self._data[path]["data"]
+        raise NotAvailable(path)
+
+    async def _fetch(self, hass: HomeAssistant, path: str) -> bool:
         session = async_get_clientsession(hass)
+        now = dt_util.utcnow().timestamp()
         try:
-            async with session.get(f"{_API}{path}", headers=_HEADERS, timeout=15) as resp:
-                if resp.status == 404:
+            async with asyncio.timeout(15), session.get(f"{_API}{path}", headers=_HEADERS) as resp:
+                if resp.status in (404, 410, 451):  # no such repository (any more)
                     data = None
-                elif resp.status != 200:
-                    LOGGER.debug("GitHub %s returned %s", path, resp.status)
-                    return cached[1] if cached else None
+                elif resp.status == 200:
+                    data = _slim(await resp.json())
                 else:
-                    data = await resp.json()
-        except Exception as err:  # noqa: BLE001 - offline / rate limited
+                    LOGGER.debug("GitHub %s returned %s", path, resp.status)
+                    if resp.status in (403, 429) and resp.headers.get("X-RateLimit-Remaining") == "0":
+                        self._limited_until = float(resp.headers.get("X-RateLimit-Reset") or now + 3600)
+                    return False
+        except Exception as err:  # noqa: BLE001 - offline
             LOGGER.debug("GitHub request %s failed: %s", path, err)
-            return cached[1] if cached else None
-        self._data[path] = (now, data)
-        return data
+            self._failures += 1
+            return False
+        self._failures = 0
+        self._data[path] = {"at": now, "data": data}
+        if self._store is not None:
+            self._store.async_delay_save(self._to_store, 10)
+        return True
+
+    def _to_store(self) -> dict[str, Any]:
+        oldest = dt_util.utcnow().timestamp() - GITHUB_MAX_STALE_DAYS * 86400
+        return {path: entry for path, entry in self._data.items() if entry["at"] > oldest}
 
 
 def _affected(advisories: Any, version: str) -> list[str]:
@@ -130,13 +197,18 @@ def _affected(advisories: Any, version: str) -> list[str]:
 
 
 async def async_check_github(
-    hass: HomeAssistant, findings: list, stats: dict[str, Any], make: Any, cache: GitHubCache
+    hass: HomeAssistant, findings: list, make: Any, cache: GitHubCache, unchecked: dict[str, str]
 ) -> None:
     """Known vulnerabilities (core + custom integrations) and unmaintained repos."""
-    core_hits = _affected(
-        await cache.get(hass, "/repos/home-assistant/core/security-advisories?per_page=100"),
-        HA_VERSION,
-    )
+    await cache.async_begin()
+    try:
+        core_hits = _affected(
+            await cache.get(hass, "/repos/home-assistant/core/security-advisories?per_page=100"),
+            HA_VERSION,
+        )
+    except NotAvailable:
+        unchecked["vulnerabilities"] = UNCHECKED_FAILED
+        core_hits = []
     if core_hits:
         findings.append(
             make(
@@ -158,14 +230,22 @@ async def async_check_github(
         name = integration.name
         version = str(integration.version or "")
 
-        hits = _affected(
-            await cache.get(hass, f"/repos/{repo}/security-advisories?per_page=100"),
-            version,
-        )
+        try:
+            hits = _affected(
+                await cache.get(hass, f"/repos/{repo}/security-advisories?per_page=100"),
+                version,
+            )
+        except NotAvailable:
+            unchecked["vulnerabilities"] = UNCHECKED_FAILED
+            hits = []
         if hits:
             vulnerable.append(f"{name} {version} ({', '.join(hits)})")
 
-        info = await cache.get(hass, f"/repos/{repo}")
+        try:
+            info = await cache.get(hass, f"/repos/{repo}")
+        except NotAvailable:
+            unchecked["unmaintained_integrations"] = UNCHECKED_FAILED
+            continue
         if not isinstance(info, dict):
             continue
         if info.get("archived"):
@@ -205,7 +285,7 @@ def _fetch_cert_expiry(host: str, port: int) -> datetime:
 
 
 async def async_check_ssl(
-    hass: HomeAssistant, findings: list, stats: dict[str, Any], make: Any
+    hass: HomeAssistant, findings: list, stats: dict[str, Any], make: Any, unchecked: dict[str, str]
 ) -> None:
     """Check the external URL's TLS certificate."""
     url = hass.config.external_url
@@ -225,6 +305,7 @@ async def async_check_ssl(
         return
     except (OSError, ssl.SSLError) as err:
         LOGGER.debug("Could not check certificate for %s: %s", host, err)
+        unchecked["ssl_certificate"] = UNCHECKED_FAILED
         return
 
     days_left = (expires - dt_util.utcnow()).days

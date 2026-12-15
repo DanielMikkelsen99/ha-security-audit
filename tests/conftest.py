@@ -48,9 +48,23 @@ _mod("homeassistant.helpers.device_registry")
 _mod("homeassistant.helpers.entity_registry")
 _mod("homeassistant.helpers.event", async_track_time_interval=None)
 _mod("homeassistant.helpers.storage", Store=object)
+_mod("homeassistant.const", __version__="2026.12.2")
+_mod("homeassistant.helpers.aiohttp_client", async_get_clientsession=None)
 _mod("homeassistant.components")
 _mod("homeassistant.components.automation")
 _mod("homeassistant.components.automation.const", DATA_COMPONENT="automation_component")
+
+
+class _Version(tuple):
+    """Stand-in for AwesomeVersion: dotted numbers only."""
+
+    valid = True
+
+    def __new__(cls, value):
+        return super().__new__(cls, [int(part) for part in value.split(".")])
+
+
+_mod("awesomeversion", AwesomeVersion=_Version, AwesomeVersionException=ValueError)
 
 
 class FakeHass:

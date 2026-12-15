@@ -27,5 +27,5 @@ class SecurityAuditEntity(CoordinatorEntity[SecurityAuditCoordinator]):
             name="Security Audit",
             manufacturer="Security Audit",
             entry_type=DeviceEntryType.SERVICE,
-            sw_version="0.2.3",
+            sw_version=coordinator.version,
         )
