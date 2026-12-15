@@ -29,6 +29,8 @@ from .const import (
     UNCHECKED_PENDING,
 )
 
+from .decisions import AcceptedRisks
+
 
 @dataclass(slots=True)
 class Finding:
@@ -39,6 +41,8 @@ class Finding:
     placeholders: dict[str, str] = field(default_factory=dict)
     title: str = ""
     description: str = ""
+    # Set when the user has accepted this finding: {"note", "accepted", "until", ...}
+    decision: dict[str, Any] | None = None
 
     def as_dict(self) -> dict[str, Any]:
         """Return the finding as a plain dict for state attributes."""
@@ -60,6 +64,19 @@ class AuditResult:
     checked_at: datetime
     # Checks (binary sensor keys) without an answer -> why.
     unchecked: dict[str, str] = field(default_factory=dict)
+    # Findings the user has accepted; they are no problem and cost no points.
+    accepted: list[Finding] = field(default_factory=list)
+
+    def apply_decisions(self, risks: AcceptedRisks) -> None:
+        """Split the findings into problems and accepted risks, and score the problems."""
+        everything = [*self.findings, *self.accepted]
+        order = list(SEVERITY_WEIGHTS)
+        everything.sort(key=lambda f: order.index(f.severity))
+        for finding in everything:
+            finding.decision = risks.data[finding.key] if risks.covers(finding) else None
+        self.findings = [f for f in everything if f.decision is None]
+        self.accepted = [f for f in everything if f.decision is not None]
+        self.score = calculate_score(self.findings)
 
     @property
     def complete(self) -> bool:
@@ -333,6 +350,8 @@ async def async_run_audit(
     args = (hass, findings, Finding)
     await _safe(unchecked, ("proxy_misconfigured",), _sync(checks_config.check_trusted_proxies, *args))
     await _safe(unchecked, ("public_webhooks",), _sync(checks_config.check_webhooks, *args))
+    if external:
+        await _safe(unchecked, ("public_webhooks",), _sync(checks_config.check_integration_webhooks, *args))
     await _safe(unchecked, ("exposed_secure_entities",), _sync(checks_config.check_exposed_secure_entities, *args))
     await _safe(unchecked, ("inactive_users",), checks_config.check_inactive_users(*args, days=stale_token_days))
 

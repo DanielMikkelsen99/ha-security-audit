@@ -23,11 +23,13 @@ CONF_IP_WINDOW = "ip_window_minutes"
 CONF_NOTIFY_NEW_LOGINS = "notify_new_logins"
 CONF_ONLINE_CHECKS = "online_checks"
 CONF_ALERT_NEW_NETWORKS = "alert_new_networks"
+CONF_NOTIFY_FINDINGS = "notify_new_findings"
 CONF_TRUSTED_LOGIN_NETWORKS = "trusted_login_networks"
 
 DEFAULT_IP_THRESHOLD = 5
 DEFAULT_IP_WINDOW = 15
 DEFAULT_NOTIFY_NEW_LOGINS = True
+DEFAULT_NOTIFY_FINDINGS = True
 DEFAULT_ONLINE_CHECKS = True
 DEFAULT_ALERT_NEW_NETWORKS = False
 
@@ -35,6 +37,11 @@ EVENT_FAILED_LOGIN = f"{DOMAIN}_failed_login"
 EVENT_IP_THRESHOLD = f"{DOMAIN}_ip_threshold"
 EVENT_IP_BLOCKED = f"{DOMAIN}_ip_blocked"
 EVENT_NEW_LOGIN = f"{DOMAIN}_new_login"
+EVENT_NEW_FINDINGS = f"{DOMAIN}_new_findings"
+
+# Findings that never send the "new finding" notification: failed logins have their own
+# alert, and Home Assistant already tells about updates.
+QUIET_FINDINGS = {"failed_logins", "core_update_pending", "updates_pending"}
 
 # Actionable notification identifiers (mobile_app). The IP is appended.
 ACTION_BLOCK_PREFIX = "SECAUDIT_BLOCK_"
@@ -44,6 +51,8 @@ MOBILE_APP_ACTION_EVENT = "mobile_app_notification_action"
 SERVICE_BLOCK_IP = "block_ip"
 SERVICE_UNBLOCK_IP = "unblock_ip"
 ATTR_IP = "ip"
+ATTR_NOTE = "note"
+ATTR_UNTIL = "until"
 
 IP_BANS_FILE = "ip_bans.yaml"
 
@@ -80,6 +89,8 @@ SEVERITY_ORDER = [SEVERITY_CRITICAL, SEVERITY_HIGH, SEVERITY_MEDIUM, SEVERITY_LO
 LOCAL_TEXTS: dict[str, dict[str, str]] = {
     "en": {
         "ok": "No problems found.",
+        "accepted": "Accepted risk: {title}",
+        "until": "until {date}",
         "pending": "Not checked yet. The check runs once Home Assistant has started.",
         "failed": "Not checked: the check could not be completed. It is tried again automatically.",
         "offline": "Not checked: online checks are turned off under Configure.",
@@ -90,6 +101,8 @@ LOCAL_TEXTS: dict[str, dict[str, str]] = {
     },
     "da": {
         "ok": "Ingen problemer fundet.",
+        "accepted": "Accepteret risiko: {title}",
+        "until": "til og med {date}",
         "pending": "Ikke tjekket endnu. Tjekket køres, når Home Assistant er startet.",
         "failed": "Ikke tjekket: tjekket kunne ikke gennemføres. Det prøves automatisk igen.",
         "offline": "Ikke tjekket: online-tjek er slået fra under Konfigurer.",
@@ -137,13 +150,17 @@ CHECK_FINDINGS: dict[str, tuple[str, ...]] = {
     "vulnerabilities": ("core_vulnerable", "integration_vulnerable"),
     "unmaintained_integrations": ("integration_archived", "integration_unmaintained"),
     "proxy_misconfigured": ("trusted_proxies_broad",),
-    "public_webhooks": ("public_webhooks",),
+    "public_webhooks": ("public_webhooks", "integration_webhooks"),
     "exposed_secure_entities": ("exposed_secure_entities",),
     "stale_devices": ("stale_devices",),
     "plaintext_secrets": ("plaintext_secrets",),
     "inactive_users": ("inactive_users",),
     "ssl_certificate": ("ssl_invalid", "ssl_expired", "ssl_expiring"),
 }
+
+# Integrations whose webhook must be reachable from outside to work at all, and whose
+# traffic Home Assistant itself secures.
+EXPECTED_WEBHOOKS = {"mobile_app"}
 
 SECURE_DOMAINS = {"lock", "alarm_control_panel", "cover"}
 SECURE_COVER_CLASSES = {"garage", "gate", "door"}

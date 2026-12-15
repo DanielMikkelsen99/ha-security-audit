@@ -13,6 +13,15 @@
   "options": {
     "step": {
       "init": {
+        "title": "Security Audit",
+        "description": "What would you like to do?",
+        "menu_options": {
+          "settings": "Settings",
+          "accept": "Accept a risk",
+          "withdraw": "Take back an accepted risk"
+        }
+      },
+      "settings": {
         "title": "Security Audit options",
         "data": {
           "notify_service": "Push notification service",
@@ -25,7 +34,8 @@
           "notify_new_logins": "Notify about logins from new devices",
           "online_checks": "Online checks (GitHub vulnerabilities, SSL certificate)",
           "alert_new_networks": "Also notify about logins from new networks",
-          "trusted_login_networks": "Trusted networks (never notify)"
+          "trusted_login_networks": "Trusted networks (never notify)",
+          "notify_new_findings": "Notify about new findings"
         },
         "data_description": {
           "notify_service": "E.g. notify.mobile_app_your_phone. The notification gets a \"Block IP\" button. Leave empty to use a persistent notification.",
@@ -36,9 +46,35 @@
           "notify_new_logins": "Sends a push when a user logs in on a new device. Public IPs get a Block IP button.",
           "online_checks": "Looks up known vulnerabilities and maintenance status on GitHub (cached 24 h) and checks the external URL's certificate.",
           "alert_new_networks": "Also notify when an existing device is used from a new network. Addresses in the same /24 (IPv4) or /48 (IPv6) count as the same network. Can be noisy with mobile data, iCloud Private Relay or AI assistants.",
-          "trusted_login_networks": "IPs or CIDR ranges separated by commas, e.g. 160.79.104.0/21 for Claude (Anthropic)."
+          "trusted_login_networks": "IPs or CIDR ranges separated by commas, e.g. 160.79.104.0/21 for Claude (Anthropic).",
+          "notify_new_findings": "Sends a push when an audit finds something that was not there last time, with the change in the score. Updates and failed logins are left out."
         }
+      },
+      "accept": {
+        "title": "Accept the risk",
+        "description": "The finding no longer costs points and disappears from Repairs. It comes back if it gets more serious or is about something new, for example one more user or app.",
+        "data": {
+          "finding": "Finding",
+          "note": "Note",
+          "until": "Accept until"
+        },
+        "data_description": {
+          "note": "Why this is fine, for yourself later.",
+          "until": "The last day it is accepted. Leave empty for no end date."
+        },
+        "submit": "Accept"
+      },
+      "withdraw": {
+        "title": "Take back an accepted risk",
+        "description": "The ones you pick count as problems again.",
+        "data": {
+          "findings": "Accepted risks"
+        },
+        "submit": "Take back"
       }
+    },
+    "error": {
+      "until_past": "The date has already passed."
     }
   },
   "entity": {
@@ -60,6 +96,9 @@
           },
           "not_checked": {
             "name": "Not checked"
+          },
+          "accepted": {
+            "name": "Accepted risks"
           }
         }
       },
@@ -517,139 +556,1158 @@
   "issues": {
     "legacy_api_password": {
       "title": "Legacy API password is enabled",
-      "description": "The `legacy_api_password` auth provider is enabled. It is deprecated and lets anyone with the shared password in. Remove it from `homeassistant: auth_providers` in configuration.yaml."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Legacy API password is enabled",
+            "description": "The `legacy_api_password` auth provider is enabled. It is deprecated and lets anyone with the shared password in. Remove it from `homeassistant: auth_providers` in configuration.yaml.",
+            "menu_options": {
+              "accept": "Accept the risk"
+            }
+          },
+          "accept": {
+            "title": "Accept the risk",
+            "description": "The finding no longer costs points and disappears from Repairs. It comes back if it gets more serious or is about something new, for example one more user or app.",
+            "data": {
+              "note": "Note",
+              "until": "Accept until"
+            },
+            "data_description": {
+              "note": "Why this is fine, for yourself later.",
+              "until": "The last day it is accepted. Leave empty for no end date."
+            },
+            "submit": "Accept"
+          }
+        },
+        "error": {
+          "until_past": "The date has already passed."
+        },
+        "abort": {
+          "gone": "This finding is no longer there."
+        }
+      }
     },
     "trusted_networks_bypass": {
       "title": "Trusted networks can bypass login",
-      "description": "The `trusted_networks` auth provider has `allow_bypass_login` enabled, so devices on those networks are logged in without any credentials. Disable `allow_bypass_login` or narrow the networks."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Trusted networks can bypass login",
+            "description": "The `trusted_networks` auth provider has `allow_bypass_login` enabled, so devices on those networks are logged in without any credentials. Disable `allow_bypass_login` or narrow the networks.",
+            "menu_options": {
+              "accept": "Accept the risk"
+            }
+          },
+          "accept": {
+            "title": "Accept the risk",
+            "description": "The finding no longer costs points and disappears from Repairs. It comes back if it gets more serious or is about something new, for example one more user or app.",
+            "data": {
+              "note": "Note",
+              "until": "Accept until"
+            },
+            "data_description": {
+              "note": "Why this is fine, for yourself later.",
+              "until": "The last day it is accepted. Leave empty for no end date."
+            },
+            "submit": "Accept"
+          }
+        },
+        "error": {
+          "until_past": "The date has already passed."
+        },
+        "abort": {
+          "gone": "This finding is no longer there."
+        }
+      }
     },
     "trusted_networks": {
       "title": "Trusted networks auth is enabled",
-      "description": "Devices on the configured trusted networks can log in without a password. Make sure the networks are as narrow as possible."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Trusted networks auth is enabled",
+            "description": "Devices on the configured trusted networks can log in without a password. Make sure the networks are as narrow as possible.",
+            "menu_options": {
+              "accept": "Accept the risk"
+            }
+          },
+          "accept": {
+            "title": "Accept the risk",
+            "description": "The finding no longer costs points and disappears from Repairs. It comes back if it gets more serious or is about something new, for example one more user or app.",
+            "data": {
+              "note": "Note",
+              "until": "Accept until"
+            },
+            "data_description": {
+              "note": "Why this is fine, for yourself later.",
+              "until": "The last day it is accepted. Leave empty for no end date."
+            },
+            "submit": "Accept"
+          }
+        },
+        "error": {
+          "until_past": "The date has already passed."
+        },
+        "abort": {
+          "gone": "This finding is no longer there."
+        }
+      }
     },
     "admin_without_mfa": {
       "title": "Administrators without two-factor authentication",
-      "description": "These administrators can log in remotely without 2FA: {users}. Each user should enable TOTP under Profile → Security → Multi-factor authentication."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Administrators without two-factor authentication",
+            "description": "These administrators can log in remotely without 2FA: {users}. Each user should enable TOTP under Profile → Security → Multi-factor authentication.",
+            "menu_options": {
+              "accept": "Accept the risk"
+            }
+          },
+          "accept": {
+            "title": "Accept the risk",
+            "description": "The finding no longer costs points and disappears from Repairs. It comes back if it gets more serious or is about something new, for example one more user or app.",
+            "data": {
+              "note": "Note",
+              "until": "Accept until"
+            },
+            "data_description": {
+              "note": "Why this is fine, for yourself later.",
+              "until": "The last day it is accepted. Leave empty for no end date."
+            },
+            "submit": "Accept"
+          }
+        },
+        "error": {
+          "until_past": "The date has already passed."
+        },
+        "abort": {
+          "gone": "This finding is no longer there."
+        }
+      }
     },
     "user_without_mfa": {
       "title": "Users without two-factor authentication",
-      "description": "These users can log in remotely without 2FA: {users}. Each user should enable TOTP on their own account under Profile → Security → Multi-factor authentication."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Users without two-factor authentication",
+            "description": "These users can log in remotely without 2FA: {users}. Each user should enable TOTP on their own account under Profile → Security → Multi-factor authentication.",
+            "menu_options": {
+              "accept": "Accept the risk"
+            }
+          },
+          "accept": {
+            "title": "Accept the risk",
+            "description": "The finding no longer costs points and disappears from Repairs. It comes back if it gets more serious or is about something new, for example one more user or app.",
+            "data": {
+              "note": "Note",
+              "until": "Accept until"
+            },
+            "data_description": {
+              "note": "Why this is fine, for yourself later.",
+              "until": "The last day it is accepted. Leave empty for no end date."
+            },
+            "submit": "Accept"
+          }
+        },
+        "error": {
+          "until_past": "The date has already passed."
+        },
+        "abort": {
+          "gone": "This finding is no longer there."
+        }
+      }
     },
     "many_admins": {
       "title": "Many administrators",
-      "description": "There are {count} administrator accounts. Give admin rights only to the people who need them."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Many administrators",
+            "description": "There are {count} administrator accounts. Give admin rights only to the people who need them.",
+            "menu_options": {
+              "accept": "Accept the risk"
+            }
+          },
+          "accept": {
+            "title": "Accept the risk",
+            "description": "The finding no longer costs points and disappears from Repairs. It comes back if it gets more serious or is about something new, for example one more user or app.",
+            "data": {
+              "note": "Note",
+              "until": "Accept until"
+            },
+            "data_description": {
+              "note": "Why this is fine, for yourself later.",
+              "until": "The last day it is accepted. Leave empty for no end date."
+            },
+            "submit": "Accept"
+          }
+        },
+        "error": {
+          "until_past": "The date has already passed."
+        },
+        "abort": {
+          "gone": "This finding is no longer there."
+        }
+      }
     },
     "stale_tokens": {
       "title": "Unused long-lived access tokens",
-      "description": "{count} long-lived access tokens have not been used for {days} days: {tokens}. Delete them under Profile → Security."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Unused long-lived access tokens",
+            "description": "{count} long-lived access tokens have not been used for {days} days: {tokens}. Delete them under Profile → Security.",
+            "menu_options": {
+              "accept": "Accept the risk"
+            }
+          },
+          "accept": {
+            "title": "Accept the risk",
+            "description": "The finding no longer costs points and disappears from Repairs. It comes back if it gets more serious or is about something new, for example one more user or app.",
+            "data": {
+              "note": "Note",
+              "until": "Accept until"
+            },
+            "data_description": {
+              "note": "Why this is fine, for yourself later.",
+              "until": "The last day it is accepted. Leave empty for no end date."
+            },
+            "submit": "Accept"
+          }
+        },
+        "error": {
+          "until_past": "The date has already passed."
+        },
+        "abort": {
+          "gone": "This finding is no longer there."
+        }
+      }
     },
     "external_without_https": {
       "title": "External URL uses plain HTTP",
-      "description": "The external URL `{url}` is not using HTTPS, so passwords and tokens travel unencrypted over the internet. Use HTTPS via a reverse proxy, Let's Encrypt or Home Assistant Cloud."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "External URL uses plain HTTP",
+            "description": "The external URL `{url}` is not using HTTPS, so passwords and tokens travel unencrypted over the internet. Use HTTPS via a reverse proxy, Let's Encrypt or Home Assistant Cloud.",
+            "menu_options": {
+              "accept": "Accept the risk"
+            }
+          },
+          "accept": {
+            "title": "Accept the risk",
+            "description": "The finding no longer costs points and disappears from Repairs. It comes back if it gets more serious or is about something new, for example one more user or app.",
+            "data": {
+              "note": "Note",
+              "until": "Accept until"
+            },
+            "data_description": {
+              "note": "Why this is fine, for yourself later.",
+              "until": "The last day it is accepted. Leave empty for no end date."
+            },
+            "submit": "Accept"
+          }
+        },
+        "error": {
+          "until_past": "The date has already passed."
+        },
+        "abort": {
+          "gone": "This finding is no longer there."
+        }
+      }
     },
     "ip_ban_disabled": {
       "title": "IP ban is disabled",
-      "description": "Home Assistant is reachable from outside, but `ip_ban_enabled` is not active, so brute-force attempts are never blocked. Add `ip_ban_enabled: true` and `login_attempts_threshold` under `http:`."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "IP ban is disabled",
+            "description": "Home Assistant is reachable from outside, but `ip_ban_enabled` is not active, so brute-force attempts are never blocked. Add `ip_ban_enabled: true` and `login_attempts_threshold` under `http:`.",
+            "menu_options": {
+              "accept": "Accept the risk"
+            }
+          },
+          "accept": {
+            "title": "Accept the risk",
+            "description": "The finding no longer costs points and disappears from Repairs. It comes back if it gets more serious or is about something new, for example one more user or app.",
+            "data": {
+              "note": "Note",
+              "until": "Accept until"
+            },
+            "data_description": {
+              "note": "Why this is fine, for yourself later.",
+              "until": "The last day it is accepted. Leave empty for no end date."
+            },
+            "submit": "Accept"
+          }
+        },
+        "error": {
+          "until_past": "The date has already passed."
+        },
+        "abort": {
+          "gone": "This finding is no longer there."
+        }
+      }
     },
     "failed_logins": {
       "title": "Repeated failed login attempts",
-      "description": "{count} failed login attempts in the last 24 hours from: {ips}. Check whether the IPs are known, and consider blocking them in your firewall."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Repeated failed login attempts",
+            "description": "{count} failed login attempts in the last 24 hours from: {ips}. Check whether the IPs are known, and consider blocking them in your firewall.",
+            "menu_options": {
+              "accept": "Accept the risk"
+            }
+          },
+          "accept": {
+            "title": "Accept the risk",
+            "description": "The finding no longer costs points and disappears from Repairs. It comes back if it gets more serious or is about something new, for example one more user or app.",
+            "data": {
+              "note": "Note",
+              "until": "Accept until"
+            },
+            "data_description": {
+              "note": "Why this is fine, for yourself later.",
+              "until": "The last day it is accepted. Leave empty for no end date."
+            },
+            "submit": "Accept"
+          }
+        },
+        "error": {
+          "until_past": "The date has already passed."
+        },
+        "abort": {
+          "gone": "This finding is no longer there."
+        }
+      }
     },
     "core_update_pending": {
       "title": "Home Assistant updates pending",
-      "description": "Security-relevant updates are available: {updates}."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Home Assistant updates pending",
+            "description": "Security-relevant updates are available: {updates}.",
+            "menu_options": {
+              "accept": "Accept the risk"
+            }
+          },
+          "accept": {
+            "title": "Accept the risk",
+            "description": "The finding no longer costs points and disappears from Repairs. It comes back if it gets more serious or is about something new, for example one more user or app.",
+            "data": {
+              "note": "Note",
+              "until": "Accept until"
+            },
+            "data_description": {
+              "note": "Why this is fine, for yourself later.",
+              "until": "The last day it is accepted. Leave empty for no end date."
+            },
+            "submit": "Accept"
+          }
+        },
+        "error": {
+          "until_past": "The date has already passed."
+        },
+        "abort": {
+          "gone": "This finding is no longer there."
+        }
+      }
     },
     "updates_pending": {
       "title": "Updates pending",
-      "description": "{count} other updates are available."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Updates pending",
+            "description": "{count} other updates are available.",
+            "menu_options": {
+              "accept": "Accept the risk"
+            }
+          },
+          "accept": {
+            "title": "Accept the risk",
+            "description": "The finding no longer costs points and disappears from Repairs. It comes back if it gets more serious or is about something new, for example one more user or app.",
+            "data": {
+              "note": "Note",
+              "until": "Accept until"
+            },
+            "data_description": {
+              "note": "Why this is fine, for yourself later.",
+              "until": "The last day it is accepted. Leave empty for no end date."
+            },
+            "submit": "Accept"
+          }
+        },
+        "error": {
+          "until_past": "The date has already passed."
+        },
+        "abort": {
+          "gone": "This finding is no longer there."
+        }
+      }
     },
     "app_protection_disabled": {
       "title": "Apps with protection mode disabled",
-      "description": "Protection mode is turned off for: {apps}. These apps can then access the host and Home Assistant's internals freely. Turn Protection mode back on in the app's Info tab unless the app's documentation says it needs it off."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Apps with protection mode disabled",
+            "description": "Protection mode is turned off for: {apps}. These apps can then access the host and Home Assistant's internals freely. Turn Protection mode back on in the app's Info tab unless the app's documentation says it needs it off.",
+            "menu_options": {
+              "accept": "Accept the risk"
+            }
+          },
+          "accept": {
+            "title": "Accept the risk",
+            "description": "The finding no longer costs points and disappears from Repairs. It comes back if it gets more serious or is about something new, for example one more user or app.",
+            "data": {
+              "note": "Note",
+              "until": "Accept until"
+            },
+            "data_description": {
+              "note": "Why this is fine, for yourself later.",
+              "until": "The last day it is accepted. Leave empty for no end date."
+            },
+            "submit": "Accept"
+          }
+        },
+        "error": {
+          "until_past": "The date has already passed."
+        },
+        "abort": {
+          "gone": "This finding is no longer there."
+        }
+      }
     },
     "app_elevated": {
       "title": "Apps with extended system access",
-      "description": "These apps run with extended rights: {apps}. That can be legitimate (e.g. Frigate for hardware), but an app with such rights can take over the system if it is compromised. Remove apps you don't use."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Apps with extended system access",
+            "description": "These apps run with extended rights: {apps}. That can be legitimate (e.g. Frigate for hardware), but an app with such rights can take over the system if it is compromised. Remove apps you don't use.",
+            "menu_options": {
+              "accept": "Accept the risk"
+            }
+          },
+          "accept": {
+            "title": "Accept the risk",
+            "description": "The finding no longer costs points and disappears from Repairs. It comes back if it gets more serious or is about something new, for example one more user or app.",
+            "data": {
+              "note": "Note",
+              "until": "Accept until"
+            },
+            "data_description": {
+              "note": "Why this is fine, for yourself later.",
+              "until": "The last day it is accepted. Leave empty for no end date."
+            },
+            "submit": "Accept"
+          }
+        },
+        "error": {
+          "until_past": "The date has already passed."
+        },
+        "abort": {
+          "gone": "This finding is no longer there."
+        }
+      }
     },
     "app_apparmor_disabled": {
       "title": "Apps without AppArmor",
-      "description": "AppArmor isolation is disabled for: {apps}."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Apps without AppArmor",
+            "description": "AppArmor isolation is disabled for: {apps}.",
+            "menu_options": {
+              "accept": "Accept the risk"
+            }
+          },
+          "accept": {
+            "title": "Accept the risk",
+            "description": "The finding no longer costs points and disappears from Repairs. It comes back if it gets more serious or is about something new, for example one more user or app.",
+            "data": {
+              "note": "Note",
+              "until": "Accept until"
+            },
+            "data_description": {
+              "note": "Why this is fine, for yourself later.",
+              "until": "The last day it is accepted. Leave empty for no end date."
+            },
+            "submit": "Accept"
+          }
+        },
+        "error": {
+          "until_past": "The date has already passed."
+        },
+        "abort": {
+          "gone": "This finding is no longer there."
+        }
+      }
     },
     "ssh_password": {
       "title": "SSH allows password login",
-      "description": "The app {app} accepts SSH logins with a password (exposed port: {port}). Passwords can be brute-forced. Add your public key under authorized_keys, remove the password in the app's Configuration tab, and close the port if you don't need SSH from the network."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "SSH allows password login",
+            "description": "The app {app} accepts SSH logins with a password (exposed port: {port}). Passwords can be brute-forced. Add your public key under authorized_keys, remove the password in the app's Configuration tab, and close the port if you don't need SSH from the network.",
+            "menu_options": {
+              "accept": "Accept the risk"
+            }
+          },
+          "accept": {
+            "title": "Accept the risk",
+            "description": "The finding no longer costs points and disappears from Repairs. It comes back if it gets more serious or is about something new, for example one more user or app.",
+            "data": {
+              "note": "Note",
+              "until": "Accept until"
+            },
+            "data_description": {
+              "note": "Why this is fine, for yourself later.",
+              "until": "The last day it is accepted. Leave empty for no end date."
+            },
+            "submit": "Accept"
+          }
+        },
+        "error": {
+          "until_past": "The date has already passed."
+        },
+        "abort": {
+          "gone": "This finding is no longer there."
+        }
+      }
     },
     "ssh_port_open": {
       "title": "SSH port is open",
-      "description": "The app {app} exposes SSH on port {port}. Login only works with keys, which is good. If you only use the web terminal, remove the port number in the app's Network settings."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "SSH port is open",
+            "description": "The app {app} exposes SSH on port {port}. Login only works with keys, which is good. If you only use the web terminal, remove the port number in the app's Network settings.",
+            "menu_options": {
+              "accept": "Accept the risk"
+            }
+          },
+          "accept": {
+            "title": "Accept the risk",
+            "description": "The finding no longer costs points and disappears from Repairs. It comes back if it gets more serious or is about something new, for example one more user or app.",
+            "data": {
+              "note": "Note",
+              "until": "Accept until"
+            },
+            "data_description": {
+              "note": "Why this is fine, for yourself later.",
+              "until": "The last day it is accepted. Leave empty for no end date."
+            },
+            "submit": "Accept"
+          }
+        },
+        "error": {
+          "until_past": "The date has already passed."
+        },
+        "abort": {
+          "gone": "This finding is no longer there."
+        }
+      }
     },
     "no_backup": {
       "title": "No backups found",
-      "description": "Home Assistant has no backups. Set up automatic backups under Settings → System → Backups."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "No backups found",
+            "description": "Home Assistant has no backups. Set up automatic backups under Settings → System → Backups.",
+            "menu_options": {
+              "accept": "Accept the risk"
+            }
+          },
+          "accept": {
+            "title": "Accept the risk",
+            "description": "The finding no longer costs points and disappears from Repairs. It comes back if it gets more serious or is about something new, for example one more user or app.",
+            "data": {
+              "note": "Note",
+              "until": "Accept until"
+            },
+            "data_description": {
+              "note": "Why this is fine, for yourself later.",
+              "until": "The last day it is accepted. Leave empty for no end date."
+            },
+            "submit": "Accept"
+          }
+        },
+        "error": {
+          "until_past": "The date has already passed."
+        },
+        "abort": {
+          "gone": "This finding is no longer there."
+        }
+      }
     },
     "backup_old": {
       "title": "Latest backup is old",
-      "description": "The newest backup is {days} days old (limit: {max_days} days). Check that automatic backups run under Settings → System → Backups."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Latest backup is old",
+            "description": "The newest backup is {days} days old (limit: {max_days} days). Check that automatic backups run under Settings → System → Backups.",
+            "menu_options": {
+              "accept": "Accept the risk"
+            }
+          },
+          "accept": {
+            "title": "Accept the risk",
+            "description": "The finding no longer costs points and disappears from Repairs. It comes back if it gets more serious or is about something new, for example one more user or app.",
+            "data": {
+              "note": "Note",
+              "until": "Accept until"
+            },
+            "data_description": {
+              "note": "Why this is fine, for yourself later.",
+              "until": "The last day it is accepted. Leave empty for no end date."
+            },
+            "submit": "Accept"
+          }
+        },
+        "error": {
+          "until_past": "The date has already passed."
+        },
+        "abort": {
+          "gone": "This finding is no longer there."
+        }
+      }
     },
     "backup_unencrypted": {
       "title": "Backups are not encrypted",
-      "description": "Automatic backups are created without encryption, so anyone with the file can read your passwords and tokens. Turn on encryption under Settings → System → Backups and keep the encryption key safe."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Backups are not encrypted",
+            "description": "Automatic backups are created without encryption, so anyone with the file can read your passwords and tokens. Turn on encryption under Settings → System → Backups and keep the encryption key safe.",
+            "menu_options": {
+              "accept": "Accept the risk"
+            }
+          },
+          "accept": {
+            "title": "Accept the risk",
+            "description": "The finding no longer costs points and disappears from Repairs. It comes back if it gets more serious or is about something new, for example one more user or app.",
+            "data": {
+              "note": "Note",
+              "until": "Accept until"
+            },
+            "data_description": {
+              "note": "Why this is fine, for yourself later.",
+              "until": "The last day it is accepted. Leave empty for no end date."
+            },
+            "submit": "Accept"
+          }
+        },
+        "error": {
+          "until_past": "The date has already passed."
+        },
+        "abort": {
+          "gone": "This finding is no longer there."
+        }
+      }
     },
     "backup_not_offsite": {
       "title": "Backups are only stored locally",
-      "description": "All backups are stored on the Home Assistant machine itself. If the disk dies or the machine is stolen, the backups are gone too. Add an off-site location (Home Assistant Cloud, Google Drive, a NAS, etc.) under Settings → System → Backups."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Backups are only stored locally",
+            "description": "All backups are stored on the Home Assistant machine itself. If the disk dies or the machine is stolen, the backups are gone too. Add an off-site location (Home Assistant Cloud, Google Drive, a NAS, etc.) under Settings → System → Backups.",
+            "menu_options": {
+              "accept": "Accept the risk"
+            }
+          },
+          "accept": {
+            "title": "Accept the risk",
+            "description": "The finding no longer costs points and disappears from Repairs. It comes back if it gets more serious or is about something new, for example one more user or app.",
+            "data": {
+              "note": "Note",
+              "until": "Accept until"
+            },
+            "data_description": {
+              "note": "Why this is fine, for yourself later.",
+              "until": "The last day it is accepted. Leave empty for no end date."
+            },
+            "submit": "Accept"
+          }
+        },
+        "error": {
+          "until_past": "The date has already passed."
+        },
+        "abort": {
+          "gone": "This finding is no longer there."
+        }
+      }
     },
     "core_vulnerable": {
       "title": "Home Assistant has known vulnerabilities",
-      "description": "Home Assistant {version} is affected by: {advisories}. Update Home Assistant as soon as possible."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Home Assistant has known vulnerabilities",
+            "description": "Home Assistant {version} is affected by: {advisories}. Update Home Assistant as soon as possible.",
+            "menu_options": {
+              "accept": "Accept the risk"
+            }
+          },
+          "accept": {
+            "title": "Accept the risk",
+            "description": "The finding no longer costs points and disappears from Repairs. It comes back if it gets more serious or is about something new, for example one more user or app.",
+            "data": {
+              "note": "Note",
+              "until": "Accept until"
+            },
+            "data_description": {
+              "note": "Why this is fine, for yourself later.",
+              "until": "The last day it is accepted. Leave empty for no end date."
+            },
+            "submit": "Accept"
+          }
+        },
+        "error": {
+          "until_past": "The date has already passed."
+        },
+        "abort": {
+          "gone": "This finding is no longer there."
+        }
+      }
     },
     "integration_vulnerable": {
       "title": "Custom integrations with known vulnerabilities",
-      "description": "Known vulnerabilities: {integrations}. Update or remove these integrations in the Marketplace."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Custom integrations with known vulnerabilities",
+            "description": "Known vulnerabilities: {integrations}. Update or remove these integrations in the Marketplace.",
+            "menu_options": {
+              "accept": "Accept the risk"
+            }
+          },
+          "accept": {
+            "title": "Accept the risk",
+            "description": "The finding no longer costs points and disappears from Repairs. It comes back if it gets more serious or is about something new, for example one more user or app.",
+            "data": {
+              "note": "Note",
+              "until": "Accept until"
+            },
+            "data_description": {
+              "note": "Why this is fine, for yourself later.",
+              "until": "The last day it is accepted. Leave empty for no end date."
+            },
+            "submit": "Accept"
+          }
+        },
+        "error": {
+          "until_past": "The date has already passed."
+        },
+        "abort": {
+          "gone": "This finding is no longer there."
+        }
+      }
     },
     "integration_archived": {
       "title": "Custom integrations no longer maintained",
-      "description": "These repositories are archived on GitHub and will not get security fixes: {integrations}. Look for a replacement."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Custom integrations no longer maintained",
+            "description": "These repositories are archived on GitHub and will not get security fixes: {integrations}. Look for a replacement.",
+            "menu_options": {
+              "accept": "Accept the risk"
+            }
+          },
+          "accept": {
+            "title": "Accept the risk",
+            "description": "The finding no longer costs points and disappears from Repairs. It comes back if it gets more serious or is about something new, for example one more user or app.",
+            "data": {
+              "note": "Note",
+              "until": "Accept until"
+            },
+            "data_description": {
+              "note": "Why this is fine, for yourself later.",
+              "until": "The last day it is accepted. Leave empty for no end date."
+            },
+            "submit": "Accept"
+          }
+        },
+        "error": {
+          "until_past": "The date has already passed."
+        },
+        "abort": {
+          "gone": "This finding is no longer there."
+        }
+      }
     },
     "integration_unmaintained": {
       "title": "Custom integrations not updated for a long time",
-      "description": "Not updated for more than {days} days: {integrations}. Consider whether you still need them."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Custom integrations not updated for a long time",
+            "description": "Not updated for more than {days} days: {integrations}. Consider whether you still need them.",
+            "menu_options": {
+              "accept": "Accept the risk"
+            }
+          },
+          "accept": {
+            "title": "Accept the risk",
+            "description": "The finding no longer costs points and disappears from Repairs. It comes back if it gets more serious or is about something new, for example one more user or app.",
+            "data": {
+              "note": "Note",
+              "until": "Accept until"
+            },
+            "data_description": {
+              "note": "Why this is fine, for yourself later.",
+              "until": "The last day it is accepted. Leave empty for no end date."
+            },
+            "submit": "Accept"
+          }
+        },
+        "error": {
+          "until_past": "The date has already passed."
+        },
+        "abort": {
+          "gone": "This finding is no longer there."
+        }
+      }
     },
     "trusted_proxies_broad": {
       "title": "trusted_proxies is far too broad",
-      "description": "trusted_proxies includes {networks}. Anyone on the internet can then fake their IP address and bypass the IP ban. Limit trusted_proxies under http: in configuration.yaml to your proxy's own address (e.g. 172.30.33.0/24 for the Cloudflared app)."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "trusted_proxies is far too broad",
+            "description": "trusted_proxies includes {networks}. Anyone on the internet can then fake their IP address and bypass the IP ban. Limit trusted_proxies under http: in configuration.yaml to your proxy's own address (e.g. 172.30.33.0/24 for the Cloudflared app).",
+            "menu_options": {
+              "accept": "Accept the risk"
+            }
+          },
+          "accept": {
+            "title": "Accept the risk",
+            "description": "The finding no longer costs points and disappears from Repairs. It comes back if it gets more serious or is about something new, for example one more user or app.",
+            "data": {
+              "note": "Note",
+              "until": "Accept until"
+            },
+            "data_description": {
+              "note": "Why this is fine, for yourself later.",
+              "until": "The last day it is accepted. Leave empty for no end date."
+            },
+            "submit": "Accept"
+          }
+        },
+        "error": {
+          "until_past": "The date has already passed."
+        },
+        "abort": {
+          "gone": "This finding is no longer there."
+        }
+      }
     },
     "public_webhooks": {
       "title": "Webhooks reachable from the internet",
-      "description": "These automations have webhook triggers with local_only: false: {automations}. Anyone who knows or guesses the webhook ID can run them. Use a long random webhook ID, or set local_only: true."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Webhooks reachable from the internet",
+            "description": "These automations have webhook triggers with local_only: false: {automations}. Anyone who knows or guesses the webhook ID can run them. Use a long random webhook ID, or set local_only: true.",
+            "menu_options": {
+              "accept": "Accept the risk"
+            }
+          },
+          "accept": {
+            "title": "Accept the risk",
+            "description": "The finding no longer costs points and disappears from Repairs. It comes back if it gets more serious or is about something new, for example one more user or app.",
+            "data": {
+              "note": "Note",
+              "until": "Accept until"
+            },
+            "data_description": {
+              "note": "Why this is fine, for yourself later.",
+              "until": "The last day it is accepted. Leave empty for no end date."
+            },
+            "submit": "Accept"
+          }
+        },
+        "error": {
+          "until_past": "The date has already passed."
+        },
+        "abort": {
+          "gone": "This finding is no longer there."
+        }
+      }
+    },
+    "integration_webhooks": {
+      "title": "Integrations with a public webhook",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Integrations with a public webhook",
+            "description": "These integrations can be called from the internet without logging in to Home Assistant: {integrations}. That is often necessary, for example to receive updates from a cloud service, and many check the sender themselves. Remove the ones you do not use, and accept the risk for the rest.",
+            "menu_options": {
+              "accept": "Accept the risk"
+            }
+          },
+          "accept": {
+            "title": "Accept the risk",
+            "description": "The finding no longer costs points and disappears from Repairs. It comes back if it gets more serious or is about something new, for example one more user or app.",
+            "data": {
+              "note": "Note",
+              "until": "Accept until"
+            },
+            "data_description": {
+              "note": "Why this is fine, for yourself later.",
+              "until": "The last day it is accepted. Leave empty for no end date."
+            },
+            "submit": "Accept"
+          }
+        },
+        "error": {
+          "until_past": "The date has already passed."
+        },
+        "abort": {
+          "gone": "This finding is no longer there."
+        }
+      }
     },
     "exposed_secure_entities": {
       "title": "Locks or alarms exposed to voice assistants",
-      "description": "These security devices are exposed to voice assistants: {entities}. Anyone who can talk to the assistant could unlock or disarm them. Remove them under Settings → Voice assistants → Expose, or require a PIN."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Locks or alarms exposed to voice assistants",
+            "description": "These security devices are exposed to voice assistants: {entities}. Anyone who can talk to the assistant could unlock or disarm them. Remove them under Settings → Voice assistants → Expose, or require a PIN.",
+            "menu_options": {
+              "accept": "Accept the risk"
+            }
+          },
+          "accept": {
+            "title": "Accept the risk",
+            "description": "The finding no longer costs points and disappears from Repairs. It comes back if it gets more serious or is about something new, for example one more user or app.",
+            "data": {
+              "note": "Note",
+              "until": "Accept until"
+            },
+            "data_description": {
+              "note": "Why this is fine, for yourself later.",
+              "until": "The last day it is accepted. Leave empty for no end date."
+            },
+            "submit": "Accept"
+          }
+        },
+        "error": {
+          "until_past": "The date has already passed."
+        },
+        "abort": {
+          "gone": "This finding is no longer there."
+        }
+      }
     },
     "stale_devices": {
       "title": "Companion app devices not seen for a long time",
-      "description": "Not active for more than {days} days: {devices}. An old or lost phone can still have access. Remove the device under Settings → Devices & services → Mobile App."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Companion app devices not seen for a long time",
+            "description": "Not active for more than {days} days: {devices}. An old or lost phone can still have access. Remove the device under Settings → Devices & services → Mobile App.",
+            "menu_options": {
+              "accept": "Accept the risk"
+            }
+          },
+          "accept": {
+            "title": "Accept the risk",
+            "description": "The finding no longer costs points and disappears from Repairs. It comes back if it gets more serious or is about something new, for example one more user or app.",
+            "data": {
+              "note": "Note",
+              "until": "Accept until"
+            },
+            "data_description": {
+              "note": "Why this is fine, for yourself later.",
+              "until": "The last day it is accepted. Leave empty for no end date."
+            },
+            "submit": "Accept"
+          }
+        },
+        "error": {
+          "until_past": "The date has already passed."
+        },
+        "abort": {
+          "gone": "This finding is no longer there."
+        }
+      }
     },
     "plaintext_secrets": {
       "title": "Passwords written directly in YAML",
-      "description": "{count} passwords/tokens are written directly in YAML files instead of secrets.yaml: {locations}. Move them to secrets.yaml and use !secret, so they don't end up in shares or backups of the configuration."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Passwords written directly in YAML",
+            "description": "{count} passwords/tokens are written directly in YAML files instead of secrets.yaml: {locations}. Move them to secrets.yaml and use !secret, so they don't end up in shares or backups of the configuration.",
+            "menu_options": {
+              "accept": "Accept the risk"
+            }
+          },
+          "accept": {
+            "title": "Accept the risk",
+            "description": "The finding no longer costs points and disappears from Repairs. It comes back if it gets more serious or is about something new, for example one more user or app.",
+            "data": {
+              "note": "Note",
+              "until": "Accept until"
+            },
+            "data_description": {
+              "note": "Why this is fine, for yourself later.",
+              "until": "The last day it is accepted. Leave empty for no end date."
+            },
+            "submit": "Accept"
+          }
+        },
+        "error": {
+          "until_past": "The date has already passed."
+        },
+        "abort": {
+          "gone": "This finding is no longer there."
+        }
+      }
     },
     "inactive_users": {
       "title": "Users that haven't logged in for a long time",
-      "description": "Not used for more than {days} days: {users}. Deactivate or delete accounts that are no longer used under Settings → People → Users."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Users that haven't logged in for a long time",
+            "description": "Not used for more than {days} days: {users}. Deactivate or delete accounts that are no longer used under Settings → People → Users.",
+            "menu_options": {
+              "accept": "Accept the risk"
+            }
+          },
+          "accept": {
+            "title": "Accept the risk",
+            "description": "The finding no longer costs points and disappears from Repairs. It comes back if it gets more serious or is about something new, for example one more user or app.",
+            "data": {
+              "note": "Note",
+              "until": "Accept until"
+            },
+            "data_description": {
+              "note": "Why this is fine, for yourself later.",
+              "until": "The last day it is accepted. Leave empty for no end date."
+            },
+            "submit": "Accept"
+          }
+        },
+        "error": {
+          "until_past": "The date has already passed."
+        },
+        "abort": {
+          "gone": "This finding is no longer there."
+        }
+      }
     },
     "ssl_invalid": {
       "title": "SSL certificate is invalid",
-      "description": "The certificate for {host} failed verification: {error}. Browsers and the Companion app may refuse to connect, and the connection may be intercepted."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "SSL certificate is invalid",
+            "description": "The certificate for {host} failed verification: {error}. Browsers and the Companion app may refuse to connect, and the connection may be intercepted.",
+            "menu_options": {
+              "accept": "Accept the risk"
+            }
+          },
+          "accept": {
+            "title": "Accept the risk",
+            "description": "The finding no longer costs points and disappears from Repairs. It comes back if it gets more serious or is about something new, for example one more user or app.",
+            "data": {
+              "note": "Note",
+              "until": "Accept until"
+            },
+            "data_description": {
+              "note": "Why this is fine, for yourself later.",
+              "until": "The last day it is accepted. Leave empty for no end date."
+            },
+            "submit": "Accept"
+          }
+        },
+        "error": {
+          "until_past": "The date has already passed."
+        },
+        "abort": {
+          "gone": "This finding is no longer there."
+        }
+      }
     },
     "ssl_expired": {
       "title": "SSL certificate has expired",
-      "description": "The certificate for {host} has expired. Renew it now."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "SSL certificate has expired",
+            "description": "The certificate for {host} has expired. Renew it now.",
+            "menu_options": {
+              "accept": "Accept the risk"
+            }
+          },
+          "accept": {
+            "title": "Accept the risk",
+            "description": "The finding no longer costs points and disappears from Repairs. It comes back if it gets more serious or is about something new, for example one more user or app.",
+            "data": {
+              "note": "Note",
+              "until": "Accept until"
+            },
+            "data_description": {
+              "note": "Why this is fine, for yourself later.",
+              "until": "The last day it is accepted. Leave empty for no end date."
+            },
+            "submit": "Accept"
+          }
+        },
+        "error": {
+          "until_past": "The date has already passed."
+        },
+        "abort": {
+          "gone": "This finding is no longer there."
+        }
+      }
     },
     "ssl_expiring": {
       "title": "SSL certificate expires soon",
-      "description": "The certificate for {host} expires in {days} days. Check that automatic renewal works."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "SSL certificate expires soon",
+            "description": "The certificate for {host} expires in {days} days. Check that automatic renewal works.",
+            "menu_options": {
+              "accept": "Accept the risk"
+            }
+          },
+          "accept": {
+            "title": "Accept the risk",
+            "description": "The finding no longer costs points and disappears from Repairs. It comes back if it gets more serious or is about something new, for example one more user or app.",
+            "data": {
+              "note": "Note",
+              "until": "Accept until"
+            },
+            "data_description": {
+              "note": "Why this is fine, for yourself later.",
+              "until": "The last day it is accepted. Leave empty for no end date."
+            },
+            "submit": "Accept"
+          }
+        },
+        "error": {
+          "until_past": "The date has already passed."
+        },
+        "abort": {
+          "gone": "This finding is no longer there."
+        }
+      }
     }
   },
   "services": {

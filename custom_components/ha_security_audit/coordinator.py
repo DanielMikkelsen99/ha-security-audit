@@ -18,6 +18,7 @@ from homeassistant.util import dt as dt_util
 from .blocking import BlockError, async_block_ip, can_block, get_ban_manager, parse_ip
 from .checks import AuditResult, async_run_audit
 from .checks_remote import GitHubCache
+from .decisions import AcceptedRisks, KnownFindings
 from .login_monitor import LoginMonitor, is_public_ip, parse_networks
 from .const import (
     ACTION_BLOCK_PREFIX,
@@ -29,6 +30,7 @@ from .const import (
     CONF_IP_THRESHOLD,
     CONF_IP_WINDOW,
     CONF_ALERT_NEW_NETWORKS,
+    CONF_NOTIFY_FINDINGS,
     CONF_NOTIFY_NEW_LOGINS,
     CONF_NOTIFY_SERVICE,
     CONF_ONLINE_CHECKS,
@@ -40,6 +42,7 @@ from .const import (
     DEFAULT_FAILED_LOGIN_THRESHOLD,
     DEFAULT_IP_THRESHOLD,
     DEFAULT_IP_WINDOW,
+    DEFAULT_NOTIFY_FINDINGS,
     DEFAULT_NOTIFY_NEW_LOGINS,
     DEFAULT_ONLINE_CHECKS,
     DEFAULT_SCAN_INTERVAL,
@@ -48,14 +51,17 @@ from .const import (
     EVENT_FAILED_LOGIN,
     EVENT_IP_BLOCKED,
     EVENT_IP_THRESHOLD,
+    EVENT_NEW_FINDINGS,
     FAILED_LOGIN_MARKER,
     LOGGER,
     MOBILE_APP_ACTION_EVENT,
+    QUIET_FINDINGS,
     REPAIR_SEVERITIES,
     RETRY_MINUTES,
     SEVERITY_CRITICAL,
     SEVERITY_HIGH,
     UNCHECKED_FAILED,
+    UNCHECKED_OFFLINE,
 )
 
 type SecurityAuditConfigEntry = ConfigEntry[SecurityAuditCoordinator]
@@ -84,6 +90,10 @@ _TEXTS = {
         "login_device": "{user} logged in on a new device: {client}",
         "login_ip": "{user} used Home Assistant from a new IP: {ip}",
         "login_from": " from {ip}",
+        "finding_title": "🛡️ New security finding",
+        "findings_title": "🛡️ {count} new security findings",
+        "score_drop": "The score dropped from {old} to {new} %.",
+        "score_same": "The score is {new} %.",
     },
     "da": {
         "title": "🚨 Mislykkede logins til Home Assistant",
@@ -98,6 +108,10 @@ _TEXTS = {
         "login_device": "{user} loggede ind på en ny enhed: {client}",
         "login_ip": "{user} brugte Home Assistant fra en ny IP: {ip}",
         "login_from": " fra {ip}",
+        "finding_title": "🛡️ Nyt sikkerhedsfund",
+        "findings_title": "🛡️ {count} nye sikkerhedsfund",
+        "score_drop": "Scoren er faldet fra {old} til {new} %.",
+        "score_same": "Scoren er {new} %.",
     },
 }
 
@@ -105,6 +119,11 @@ _TEXTS = {
 def github_store(hass: HomeAssistant, entry_id: str) -> Store[dict]:
     """Where GitHub's answers are kept between restarts."""
     return Store(hass, 1, f"{DOMAIN}.{entry_id}.github")
+
+
+def decisions_store(hass: HomeAssistant, entry_id: str) -> Store[dict]:
+    """Where accepted risks and the last audit's findings are kept."""
+    return Store(hass, 1, f"{DOMAIN}.{entry_id}.decisions")
 
 
 class _FailedLoginHandler(logging.Handler):
@@ -147,7 +166,11 @@ class SecurityAuditCoordinator(DataUpdateCoordinator[AuditResult]):
         )
         self._failed_logins: deque[tuple[datetime, str]] = deque(maxlen=5000)
         self._ip_attempts: defaultdict[str, deque[datetime]] = defaultdict(deque)
-        self._alerted: dict[str, datetime] = {}
+        self._alerted: dict[str, datetime] = {}  # failed-login alerts, for the pause between them
+        self._blockable: set[str] = set()  # IPs a notification offered to block
+        self.risks = AcceptedRisks()
+        self._known = KnownFindings()
+        self._decisions_store = decisions_store(hass, entry.entry_id)
         self._handler: _FailedLoginHandler | None = None
         self._active_issues: set[str] = set()
         self._normal_interval = timedelta(hours=hours)
@@ -217,7 +240,7 @@ class SecurityAuditCoordinator(DataUpdateCoordinator[AuditResult]):
         data: dict = {"tag": f"{DOMAIN}_login_{ip}", "push": {"interruption-level": "time-sensitive"}}
         if is_public_ip(ip) and can_block(self.hass):
             # Allow blocking straight from the notification.
-            self._alerted[ip] = dt_util.utcnow()
+            self._blockable.add(ip)
             data["actions"] = [
                 {"action": f"{ACTION_BLOCK_PREFIX}{ip}", "title": texts["block"]},
                 {"action": f"{ACTION_IGNORE_PREFIX}{ip}", "title": texts["ignore"]},
@@ -259,6 +282,7 @@ class SecurityAuditCoordinator(DataUpdateCoordinator[AuditResult]):
             last_alert is None or now - last_alert > self._ip_window
         ):
             self._alerted[ip] = now
+            self._blockable.add(ip)
             self.hass.bus.async_fire(
                 EVENT_IP_THRESHOLD,
                 {"ip": ip, "host": host, "count": len(attempts)},
@@ -287,7 +311,7 @@ class SecurityAuditCoordinator(DataUpdateCoordinator[AuditResult]):
     # ---- notifications -------------------------------------------------------
 
     async def _async_notify(
-        self, title: str, message: str, data: dict | None = None
+        self, title: str, message: str, data: dict | None = None, *, kind: str = "alert"
     ) -> None:
         service = (self.config_entry.options.get(CONF_NOTIFY_SERVICE) or "").strip()
         service = service.removeprefix("notify.")
@@ -295,7 +319,7 @@ class SecurityAuditCoordinator(DataUpdateCoordinator[AuditResult]):
             await self.hass.services.async_call(
                 "persistent_notification",
                 "create",
-                {"title": title, "message": message, "notification_id": f"{DOMAIN}_alert"},
+                {"title": title, "message": message, "notification_id": f"{DOMAIN}_{kind}"},
             )
             return
         payload: dict = {"title": title, "message": message}
@@ -344,7 +368,7 @@ class SecurityAuditCoordinator(DataUpdateCoordinator[AuditResult]):
             return
         ip = action.removeprefix(ACTION_BLOCK_PREFIX)
         # Only act on IPs this integration actually alerted about.
-        if ip not in self._alerted:
+        if ip not in self._blockable:
             LOGGER.warning("Ignoring block request for %s: no alert was sent for it", ip)
             return
         self.hass.async_create_task(self._async_block_from_notification(ip))
@@ -394,8 +418,93 @@ class SecurityAuditCoordinator(DataUpdateCoordinator[AuditResult]):
             min(self._normal_interval, timedelta(minutes=RETRY_MINUTES)) if failed else self._normal_interval
         )
         await self._async_localize(result)
+        # Only a complete audit can tell about a decision that has run out.
+        expired = self.risks.expire(dt_util.now().date()) if result.complete else []
+        result.apply_decisions(self.risks)
         self._sync_repairs(result)
+        if result.complete:
+            self._report_new_findings(result, expired)
         return result
+
+    # ---- accepted risks and new findings --------------------------------------
+
+    async def async_load_decisions(self) -> None:
+        """Read the accepted risks and what the last audit found."""
+        data = await self._decisions_store.async_load() or {}
+        self.risks = AcceptedRisks(data.get("accepted"))
+        self._known = KnownFindings(data.get("known"))
+
+    async def _async_save_decisions(self) -> None:
+        await self._decisions_store.async_save({"accepted": self.risks.data, "known": self._known.data})
+
+    async def async_accept(self, key: str, note: str, until: str | None) -> bool:
+        """Accept a finding as a known risk. False if it is no longer there."""
+        finding = self.data.get(key)
+        if finding is None:
+            return False
+        self.risks.accept(finding, note, until, dt_util.now().date())
+        await self._async_decisions_changed()
+        return True
+
+    async def async_withdraw(self, keys: list[str]) -> None:
+        """Take back accepted risks: their findings count again."""
+        self.risks.withdraw(keys)
+        await self._async_decisions_changed()
+
+    async def _async_decisions_changed(self) -> None:
+        self.data.apply_decisions(self.risks)
+        if self.data.complete:
+            self._known.score = self.data.score  # the user's own choice is no news
+        await self._async_save_decisions()
+        self._sync_repairs(self.data)
+        self.async_update_listeners()
+
+    @callback
+    def _report_new_findings(self, result: AuditResult, expired: list[str]) -> None:
+        """Notify about findings that were not there at the last audit."""
+        old_score = self._known.score
+        before = self._known.data
+        new = self._known.update(
+            result.findings,
+            result.accepted,
+            result.score,
+            undecided={
+                key
+                for check, reason in result.unchecked.items()
+                if reason in (UNCHECKED_FAILED, UNCHECKED_OFFLINE)
+                for key in CHECK_FINDINGS[check]
+            },
+            expired=expired,
+        )
+        if expired or self._known.data != before:
+            self.hass.async_create_task(self._async_save_decisions())
+        new = [f for f in new if f.key not in QUIET_FINDINGS]
+        if not new:
+            return
+        self.hass.bus.async_fire(
+            EVENT_NEW_FINDINGS,
+            {"old_score": old_score, "score": result.score, "findings": [f.as_dict() for f in new]},
+        )
+        if not self.config_entry.options.get(CONF_NOTIFY_FINDINGS, DEFAULT_NOTIFY_FINDINGS):
+            return
+        texts = self._texts
+        if len(new) == 1:
+            title = texts["finding_title"]
+            lines = [new[0].title, new[0].description]
+        else:
+            title = texts["findings_title"].format(count=len(new))
+            lines = [f"• {f.title}" for f in new]
+        dropped = old_score is not None and result.score < old_score
+        lines.append(texts["score_drop" if dropped else "score_same"].format(old=old_score, new=result.score))
+        self.hass.async_create_task(
+            self._async_notify(
+                title,
+                "\n".join(line for line in lines if line),
+                # Tapping opens Repairs (url: iPhone, clickAction: Android).
+                {"tag": f"{DOMAIN}_findings", "url": "/config/repairs", "clickAction": "/config/repairs"},
+                kind="findings",
+            )
+        )
 
     async def _async_localize(self, result: AuditResult) -> None:
         """Attach human-readable title and description to each finding."""
@@ -408,7 +517,7 @@ class SecurityAuditCoordinator(DataUpdateCoordinator[AuditResult]):
         for finding in result.findings:
             base = f"component.{DOMAIN}.issues.{finding.key}"
             finding.title = translations.get(f"{base}.title", finding.key)
-            description = translations.get(f"{base}.description", "")
+            description = translations.get(f"{base}.fix_flow.step.init.description", "")
             try:
                 description = description.format(**finding.placeholders)
             except (KeyError, IndexError, ValueError):
@@ -429,7 +538,7 @@ class SecurityAuditCoordinator(DataUpdateCoordinator[AuditResult]):
                 self.hass,
                 DOMAIN,
                 key,
-                is_fixable=False,
+                is_fixable=True,  # the "fix" is to accept the risk, see repairs.py
                 is_persistent=False,
                 severity=_ISSUE_SEVERITY.get(finding.severity, ir.IssueSeverity.WARNING),
                 translation_key=key,

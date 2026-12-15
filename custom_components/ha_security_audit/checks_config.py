@@ -13,6 +13,7 @@ from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.util import dt as dt_util
 
 from .const import (
+    EXPECTED_WEBHOOKS,
     SECRET_KEYS,
     SECURE_COVER_CLASSES,
     SECURE_DOMAINS,
@@ -83,20 +84,44 @@ def check_webhooks(hass: HomeAssistant, findings: list, make: Any) -> None:
     )
 
     component = hass.data.get(DATA_COMPONENT)
-    if component is None:
-        return
-
     public: list[str] = []
-    for entity in component.entities:
+    for entity in component.entities if component else ():
         raw = getattr(entity, "raw_config", None) or {}
         for trigger in _iter_triggers(raw):
             kind = trigger.get("trigger", trigger.get("platform"))
             if kind == "webhook" and trigger.get("local_only", True) is False:
                 public.append(raw.get("alias") or entity.entity_id)
                 break
+    # The registry also knows automations built from a blueprint.
+    for webhook in _registered_webhooks(hass):
+        if webhook.domain == "automation" and not webhook.local_only and webhook.name not in public:
+            public.append(webhook.name)
     if public:
         findings.append(
             make("public_webhooks", SEVERITY_MEDIUM, {"automations": _join(public)})
+        )
+
+
+def _registered_webhooks(hass: HomeAssistant) -> list[Any]:
+    """Every webhook Home Assistant answers (domain, name, local_only)."""
+    return list((hass.data.get("webhook") or {}).values())
+
+
+def check_integration_webhooks(hass: HomeAssistant, findings: list, make: Any) -> None:
+    """Flag webhooks that integrations have opened to the internet.
+
+    Only names are reported, never the webhook id: whoever knows the id can call it.
+    """
+    public: dict[str, None] = {}  # keeps the order, drops duplicates
+    for webhook in _registered_webhooks(hass):
+        if webhook.local_only or webhook.domain == "automation" or webhook.domain in EXPECTED_WEBHOOKS:
+            continue
+        # Commas separate the items in a finding.
+        name = str(webhook.name or webhook.domain).replace(",", " ")
+        public[name if name == webhook.domain else f"{name} ({webhook.domain})"] = None
+    if public:
+        findings.append(
+            make("integration_webhooks", SEVERITY_LOW, {"integrations": _join(sorted(public))})
         )
 
 

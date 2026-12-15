@@ -29,11 +29,14 @@ from homeassistant.helpers.selector import (
 )
 
 from .const import (
+    ATTR_NOTE,
+    ATTR_UNTIL,
     CONF_CREATE_REPAIRS,
     CONF_FAILED_LOGIN_THRESHOLD,
     CONF_IP_THRESHOLD,
     CONF_IP_WINDOW,
     CONF_ALERT_NEW_NETWORKS,
+    CONF_NOTIFY_FINDINGS,
     CONF_NOTIFY_NEW_LOGINS,
     CONF_NOTIFY_SERVICE,
     CONF_ONLINE_CHECKS,
@@ -45,12 +48,17 @@ from .const import (
     DEFAULT_FAILED_LOGIN_THRESHOLD,
     DEFAULT_IP_THRESHOLD,
     DEFAULT_IP_WINDOW,
+    DEFAULT_NOTIFY_FINDINGS,
     DEFAULT_NOTIFY_NEW_LOGINS,
     DEFAULT_ONLINE_CHECKS,
     DEFAULT_SCAN_INTERVAL,
     DEFAULT_STALE_TOKEN_DAYS,
     DOMAIN,
 )
+from .repairs import ACCEPT_FIELDS, until_error
+
+ATTR_FINDING = "finding"
+ATTR_FINDINGS = "findings"
 
 
 def _number(minimum: int, maximum: int, unit: str | None = None) -> NumberSelector:
@@ -75,6 +83,9 @@ def _options_schema(notify_services: list[str]) -> vol.Schema:
                     mode=SelectSelectorMode.DROPDOWN,
                 )
             ),
+            vol.Required(
+                CONF_NOTIFY_FINDINGS, default=DEFAULT_NOTIFY_FINDINGS
+            ): BooleanSelector(),
             vol.Required(
                 CONF_NOTIFY_NEW_LOGINS, default=DEFAULT_NOTIFY_NEW_LOGINS
             ): BooleanSelector(),
@@ -118,9 +129,82 @@ class SecurityAuditConfigFlow(ConfigFlow, domain=DOMAIN):
 
 
 class SecurityAuditOptionsFlow(OptionsFlow):
-    """Handle options."""
+    """Handle options, and accepted risks."""
+
+    @property
+    def _coordinator(self) -> Any:
+        """The running audit, or None while the integration is not loaded."""
+        return getattr(self.config_entry, "runtime_data", None)
 
     async def async_step_init(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Choose between the settings and the accepted risks."""
+        options = ["settings"]
+        if (coordinator := self._coordinator) and coordinator.data:
+            if coordinator.data.findings:
+                options.append("accept")
+            if coordinator.risks.data:
+                options.append("withdraw")
+        if options == ["settings"]:
+            return await self.async_step_settings()
+        return self.async_show_menu(step_id="init", menu_options=options)
+
+    def _done(self) -> ConfigFlowResult:
+        """Finish without changing the settings."""
+        return self.async_create_entry(data=dict(self.config_entry.options))
+
+    async def async_step_accept(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Accept a finding as a known risk."""
+        errors: dict[str, str] = {}
+        if user_input is not None and not (errors := until_error(user_input)):
+            await self._coordinator.async_accept(
+                user_input[ATTR_FINDING], user_input.get(ATTR_NOTE, ""), user_input.get(ATTR_UNTIL)
+            )
+            return self._done()
+        choices = [{"value": f.key, "label": f.title or f.key} for f in self._coordinator.data.findings]
+        schema = vol.Schema(
+            {
+                vol.Required(ATTR_FINDING): SelectSelector(
+                    SelectSelectorConfig(options=choices, mode=SelectSelectorMode.LIST)
+                ),
+                **ACCEPT_FIELDS,
+            }
+        )
+        return self.async_show_form(
+            step_id="accept",
+            data_schema=self.add_suggested_values_to_schema(schema, user_input),
+            errors=errors,
+        )
+
+    async def async_step_withdraw(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Let accepted risks count again."""
+        if user_input is not None:
+            await self._coordinator.async_withdraw(user_input.get(ATTR_FINDINGS, []))
+            return self._done()
+        choices = [
+            {
+                "value": key,
+                "label": " – ".join(part for part in (risk["title"], risk["note"], risk["until"]) if part),
+            }
+            for key, risk in self._coordinator.risks.data.items()
+        ]
+        return self.async_show_form(
+            step_id="withdraw",
+            data_schema=vol.Schema(
+                {
+                    vol.Optional(ATTR_FINDINGS, default=[]): SelectSelector(
+                        SelectSelectorConfig(options=choices, multiple=True, mode=SelectSelectorMode.LIST)
+                    )
+                }
+            ),
+        )
+
+    async def async_step_settings(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         """Manage the options."""
@@ -137,7 +221,7 @@ class SecurityAuditOptionsFlow(OptionsFlow):
             if name not in _EXCLUDED_NOTIFY
         )
         return self.async_show_form(
-            step_id="init",
+            step_id="settings",
             data_schema=self.add_suggested_values_to_schema(
                 _options_schema(notify_services), self.config_entry.options
             ),
